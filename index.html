@@ -323,6 +323,7 @@ table.grid tr td:last-child{border-radius:0 6px 6px 0;}
 .field{display:flex;align-items:center;gap:10px;margin-bottom:9px;}
 .field label{font-size:14px;color:var(--dim);width:84px;flex:none;}
 .eqblue .field label{color:#5AA2F0;font-weight:700;}
+.eqoff{opacity:.45;pointer-events:none;}
 .verd{color:#6FC38C;font-weight:700;}
 .field input{flex:1;min-width:0;background:#151C24;border:1px solid var(--line);border-radius:9px;
   padding:10px;color:var(--ink);font-size:15px;}
@@ -781,6 +782,8 @@ function consejosEq(a){
     c.palas=mejor;
     c.fl=Math.round((c.ap+1.5)*2)/2;                                              /* flecha = apertura + 1 a 2″ */
   }
+  if(e.mono){ c.arcoRec=c.arco; c.riser=null; c.palas=null; c.largo=null; c.cuerda=null;
+    var Lm=e.largo>0?Number(e.largo):null; c.L=Lm; c.cuerda=Lm?Lm-4:null; c.r=null; c.p=null; c.pn=null; return c; }
   var r=e.reserva>0?Number(e.reserva):c.riser, p=e.palas||c.palas;
   var pn=e.palasIn>0?Number(e.palasIn):(p?PALAS_NOM[p]:null);
   c.largo=(r&&pn)?r+pn-25:null;
@@ -802,22 +805,22 @@ function recalcEq(a,salvo){
   /* los cm que faltan en datos de versiones anteriores */
   [['reserva','reservaCm'],['palasIn','palasCm'],['largo','largoCm'],['cuerdaIn','cuerdaCm'],['flechaIn','flechaCm'],['envIn','envCm'],['apIn','apCm']].forEach(function(q){
     if(e[q[0]]>0&&!(e[q[1]]>0)){ e[q[1]]=cmDe(e[q[0]]); cambio=true; } });
-  if(e.palas&&!(e.palasIn>0)&&PALAS_NOM[e.palas]) par('palasIn','palasCm',PALAS_NOM[e.palas]);
+  if(!e.mono&&e.palas&&!(e.palasIn>0)&&PALAS_NOM[e.palas]) par('palasIn','palasCm',PALAS_NOM[e.palas]);
   /* el arco y la cuerda guardados a mano que ya cuadraban (arco = riser + talla − 25; cuerda = arco − 4) pasan a seguir los cambios */
   var r0=e.reserva>0?Number(e.reserva):0, pn0=e.palasIn>0?Number(e.palasIn):0;
-  if(!(e.auto&&e.auto.largo)&&e.largo>0&&r0&&pn0&&Math.abs(Number(e.largo)-(r0+pn0-25))<0.01) marca('largo');
+  if(!e.mono&&!(e.auto&&e.auto.largo)&&e.largo>0&&r0&&pn0&&Math.abs(Number(e.largo)-(r0+pn0-25))<0.01) marca('largo');
   var L0=e.largo>0?Number(e.largo):0;
   if(!(e.auto&&e.auto.cuerda)&&e.cuerdaIn>0&&L0&&Math.abs(Number(e.cuerdaIn)-(L0-4))<0.01) marca('cuerda');
   au=e.auto||{};
   if(e.envIn>0&&salvo!=='ap'&&(au.ap||!(e.apIn>0))){ par('apIn','apCm',Math.round(Number(e.envIn)/2.5*10)/10); marca('ap'); au=e.auto||{}; }
   var c=consejosEq(a);
-  if(c.ap){
+  if(c.ap&&!e.mono){
     if(salvo!=='reserva'&&(au.reserva||!(e.reserva>0))){ par('reserva','reservaCm',c.riser); marca('reserva'); }
     if(salvo!=='palas'&&(au.palas||(!e.palas&&!(e.palasIn>0)))){ pon('palas',c.palas); par('palasIn','palasCm',PALAS_NOM[c.palas]); marca('palas'); }
   }
   au=e.auto||{};
   var r=e.reserva>0?Number(e.reserva):0, pn=e.palasIn>0?Number(e.palasIn):0;
-  if(r&&pn&&salvo!=='largo'&&(au.largo||!(e.largo>0))){ par('largo','largoCm',r+pn-25); marca('largo'); }
+  if(!e.mono&&r&&pn&&salvo!=='largo'&&(au.largo||!(e.largo>0))){ par('largo','largoCm',r+pn-25); marca('largo'); }
   au=e.auto||{};
   /* cuerda = medida del arco − 4″ ; flechas = apertura + 1,5″ (redondeada a media pulgada) */
   var L=e.largo>0?Number(e.largo):0;
@@ -866,7 +869,7 @@ function equipoArq(a,i){
 }
 function equipoArq0(a,i){
   var e=a.eq||{}, au=e.auto||{}, V=function(k){ return e[k]==null?'':String(e[k]); }, c=consejosEq(a);
-  var campo=function(k,ph,aria){ return '<input type="number" inputmode="decimal" min="0" step="any" placeholder="'+ph+'" aria-label="'+aria+'" data-eqarq="'+i+'" data-eqcampo="'+k+'" value="'+esc(V(k))+'">'; };
+  var campo=function(k,ph,aria){ return '<input type="number" inputmode="decimal" min="0" step="any" placeholder="'+ph+'" aria-label="'+aria+'" data-eqarq="'+i+'" data-eqcampo="'+k+'" value="'+esc(V(k))+'"'+(e.mono&&/^(reserva|palas)/.test(k)?' disabled':'')+'>'; };
   var par=function(etq,k,kc,ph,phc,aria){ return '<div class="field"><label>'+etq+'</label>'+campo(k,ph,aria+' en pulgadas')+'<span class="un">pulg.</span>'
     +campo(kc,phc,aria+' en centímetros')+'<span class="un">cm</span></div>'; };
   var poner=function(k,v,txt){ return ' <button class="mini" data-act="eqponer" data-i="'+i+'" data-k="'+k+'" data-v="'+v+'">'+txt+'</button>'; };
@@ -883,31 +886,45 @@ function equipoArq0(a,i){
     +(apEst?': '+pc(e.envIn)+' ÷ 2,5 = <b>'+pc(apEst)+'</b>.':'.')
     +' Si la conoces medida a pleno tiro (desde la muesca hasta el pivote de la empuñadura, más 1¾″), escríbela tú y todo lo demás se calculará con ella.'
     +(au.ap?calc('ap'):(apEst&&Number(e.apIn)!==apEst?poner('ap',apEst,'Usar la estimada ('+pc(apEst)+')'):''))+'</p>';
+  /* 1c. tipo de arco */
+  h+='<div class="field"><label>Tipo de arco</label><div class="seg">'
+    +'<button data-act="eqmono" data-i="'+i+'" data-v="0" data-on="'+(e.mono?0:1)+'">Desmontable</button>'
+    +'<button data-act="eqmono" data-i="'+i+'" data-v="1" data-on="'+(e.mono?1:0)+'">Monoblock</button></div></div>'
+    +'<p class="consejo">'+(e.mono?'Monoblock: el arco es de una sola pieza, así que <b>no hay riser ni palas</b> que elegir. Escribe tú la medida del arco.':'Desmontable: riser y palas por separado (lo habitual en olímpico). Si tu arco es de una sola pieza, pulsa Monoblock.')+'</p>';
   /* 2. riser o cuerpo */
+  if(e.mono){
+    h+='<div class="eqoff"><div class="field"><label>Riser o cuerpo</label></div><div class="field"><label>Palas</label></div><div class="field"><label>Talla palas</label></div>'
+      +'<p class="consejo">No se usan: tu arco es monoblock.</p></div>';
+  } else {
   h+=par('Riser o cuerpo','reserva','reservaCm','25','63.5','Riser o cuerpo')
     +'<p class="consejo">Es el tamaño del cuerpo, de <b>punta a punta en línea recta</b>, sin seguir la curva; suele venir grabado en el propio riser. '
     +(c.ap?'Con tu apertura de '+pc(c.ap)+' se calcula <b>'+pc(c.riser)+'</b> ('+pc(23)+' si la apertura es menor de 26″; '+pc(27)+' a partir de 30″).'
       +(au.reserva?calc('reserva'):(Number(e.reserva)!==c.riser?poner('reserva',c.riser,'Usar el calculado ('+pc(c.riser)+')'):''))
       :'El más habitual es '+pc(25)+': '+pc(23)+' para apertura corta y '+pc(27)+' para apertura larga.')+'</p>';
+  }
   /* 3. palas: tipo y talla */
+  if(!e.mono){
   h+='<div class="field"><label>Palas</label><div class="seg segpal">'
     +[['corta','Cortas'],['media','Medias'],['larga','Largas']].map(function(q){
       return '<button data-act="eqpalas" data-i="'+i+'" data-v="'+q[0]+'" data-on="'+(e.palas===q[0]?1:0)+'">'+q[1]+'</button>'; }).join('')+'</div></div>';
+  }
   /* 3b. potencia de las palas */
   var pt=puntaTeorica(a);
-  h+='<div class="field"><label>Potencia palas</label>'+campo('libras','35','Potencia de las palas en libras')+'<span class="un">lb</span></div>'
-    +'<p class="consejo">La potencia suele venir marcada en las palas (libras a 28″). '
-    +(pt?'Tus palas de <b>'+fmtN(Number(e.libras))+' lb</b> (marcadas a 28″) dan, con tu apertura'+(pt.ap?' de '+pc(pt.ap):'')+', unas <b>'+fmtN(Math.round(pt.real*10)/10)+' lb</b> (2,5 lb más o menos por cada pulgada de diferencia con 28″).'
+  h+='<div class="field"><label>'+(e.mono?'Potencia del arco':'Potencia palas')+'</label>'+campo('libras','35','Potencia en libras')+'<span class="un">lb</span></div>'
+    +'<p class="consejo">La potencia suele venir marcada en '+(e.mono?'el arco':'las palas')+' (libras a 28″). '
+    +(pt?(e.mono?'Tu arco de <b>':'Tus palas de <b>')+fmtN(Number(e.libras))+' lb</b> (marcadas a 28″) dan, con tu apertura'+(pt.ap?' de '+pc(pt.ap):'')+', unas <b>'+fmtN(Math.round(pt.real*10)/10)+' lb</b> (2,5 lb más o menos por cada pulgada de diferencia con 28″).'
       :'Escríbela y la app la ajusta a tu apertura.')+'</p>';
+  if(!e.mono){
   h+=par('Talla palas','palasIn','palasCm','68','172.7','Talla de las palas')
     +'<p class="consejo">No se miden: la talla suele venir <b>marcada en la propia pala</b> (S, M o L), junto con su potencia en libras. '
     +'Se nombran por el arco que forman con un riser de '+pc(25)+': cortas '+pc(66)+', medias '+pc(68)+', largas '+pc(70)+'. '
     +(c.ap?'Para tu apertura se calculan palas <b>'+NOM_PALAS[c.palas]+' de '+pc(PALAS_NOM[c.palas])+'</b>.'
       +(au.palas?calc('palas'):(e.palas!==c.palas||Number(e.palasIn)!==PALAS_NOM[c.palas]?poner('palas',c.palas,'Usar las calculadas ('+NOM_PALAS[c.palas]+')'):''))
       :'Cortas con apertura menor de 26″, medias de 26 a 29″ y largas de 29″ en adelante.')+'</p>';
+  }
   /* 4. medida del arco */
   h+=par('Medida del arco','largo','largoCm','68','172.7','Medida del arco')
-    +'<p class="consejo">'+(c.largo?'Con riser de <b>'+pc(c.r)+'</b> y palas '+(c.p?NOM_PALAS[c.p]+' ':'')+'de <b>'+pc(c.pn)+'</b>, el arco mide <b>'+pc(c.largo)+'</b> (riser + talla de las palas − 25″).'
+    +'<p class="consejo">'+(e.mono?'Es el largo total que viene marcado en tu arco monoblock. '+(c.arcoRec?'Para tu apertura de '+pc(c.ap)+' lo habitual es de <b>'+pc(c.arcoRec)+'</b>.'+(Number(e.largo)!==c.arcoRec?poner('largom',c.arcoRec,'Usar '+pc(c.arcoRec)):''):'Escribe tu envergadura y se te sugerirá una medida.'):c.largo?'Con riser de <b>'+pc(c.r)+'</b> y palas '+(c.p?NOM_PALAS[c.p]+' ':'')+'de <b>'+pc(c.pn)+'</b>, el arco mide <b>'+pc(c.largo)+'</b> (riser + talla de las palas − 25″).'
       +(!au.largo&&e.largo>0&&Math.abs(Number(e.largo)-c.largo)>0.5?'<br><span class="avisoeq">⚠ Tu arco está puesto en '+pc(e.largo)+' y no cuadra con tu riser y tus palas.</span>':'')
       +(au.largo?calc('largo'):(Number(e.largo)!==c.largo?poner('largo',c.largo,'Usar el calculado ('+pc(c.largo)+')'):''))
       :'Es el largo total del arco: el riser más la talla de las palas menos 25″.')+'</p>';
@@ -1383,7 +1400,7 @@ var STORE='arqueria:datos:v1';
 var WV=/;\s*wv\)/.test(navigator.userAgent||'');
 
 /* ---- ¿conserva este móvil lo que la app guarda? ---- */
-var APP_VER=118;   /* debe coincidir con el número de arquero-vNN en sw.js */
+var APP_VER=119;   /* debe coincidir con el número de arquero-vNN en sw.js */
 var ALM={ok:true,causa:'',persist:null,primera:0,aperturas:0,previa:0};
 var LIMITE_ALM=5242880;   /* caracteres que admite el navegador por página, más o menos */
 function pruebaAlmacen(){
@@ -6473,10 +6490,18 @@ document.getElementById('app').addEventListener('click',function(ev){
     else if(PE.palas!==v){ PE.palas=v; PE.palasIn=PALAS_NOM[v]; PE.palasCm=cmDe(PALAS_NOM[v]); if(PE.auto) delete PE.auto.palas; }
     else if(PE.auto) delete PE.auto.palas;                                                                   /* las calculadas, elegidas a mano: se quedan fijas */
     recalcEq(pa); save(); render(); } }
+  else if(a==='eqmono'){
+    var pm=D.arqueros[Number(b.dataset.i)];
+    if(pm){ if(!pm.eq) pm.eq={}; var QM=pm.eq, mo=(v==='1');
+      if(!!QM.mono!==mo){ QM.mono=mo?true:undefined; if(!mo) delete QM.mono;
+        if(mo){ ['reserva','reservaCm','palas','palasIn','palasCm'].forEach(function(k){ delete QM[k]; }); if(QM.auto){ delete QM.auto.reserva; delete QM.auto.palas; delete QM.auto.largo; } }
+        else { delete QM.largo; delete QM.largoCm; if(QM.auto) delete QM.auto.largo; }
+        recalcEq(pm); save(); render(); } } }
   else if(a==='eqponer'){
     var pe=D.arqueros[Number(b.dataset.i)], pk=b.dataset.k;
     if(pe){ if(!pe.eq) pe.eq={}; var PQ=pe.eq;
-      if(pk==='ap'||pk==='reserva'||pk==='palas'||pk==='largo'||pk==='cuerda'||pk==='flecha'){        /* «usar el calculado»: se borra lo escrito a mano y vuelve a ser automático */
+      if(pk==='largom'){ PQ.largo=Number(v); PQ.largoCm=cmDe(Number(v)); if(PQ.auto) delete PQ.auto.largo; recalcEq(pe); }
+      else if(pk==='ap'||pk==='reserva'||pk==='palas'||pk==='largo'||pk==='cuerda'||pk==='flecha'){        /* «usar el calculado»: se borra lo escrito a mano y vuelve a ser automático */
         if(pk==='ap'){ delete PQ.apIn; delete PQ.apCm; }
         if(pk==='reserva'){ delete PQ.reserva; delete PQ.reservaCm; }
         if(pk==='palas'){ delete PQ.palas; delete PQ.palasIn; delete PQ.palasCm; }
