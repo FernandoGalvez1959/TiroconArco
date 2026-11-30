@@ -324,6 +324,12 @@ table.grid tr td:last-child{border-radius:0 6px 6px 0;}
 .field label{font-size:14px;color:var(--dim);width:84px;flex:none;}
 .eqblue .field label{color:#5AA2F0;font-weight:700;}
 .eqoff{opacity:.45;pointer-events:none;}
+.animal .dib{width:74px;height:56px;border-radius:9px;background:#26303c;flex:none;cursor:pointer;overflow:hidden;}
+.animal .dib svg{width:100%;height:100%;display:block;}
+.dibgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:0 0 8px;}
+.dibgrid button{background:#26303c;border:1px solid var(--line);border-radius:9px;padding:3px 2px;color:#E6EBF0;font-size:10px;cursor:pointer;}
+.dibgrid button svg{width:100%;height:auto;display:block;}
+.dibgrid button span{display:block;margin-top:1px;}
 .verd{color:#6FC38C;font-weight:700;}
 .field input{flex:1;min-width:0;background:#151C24;border:1px solid var(--line);border-radius:9px;
   padding:10px;color:var(--ink);font-size:15px;}
@@ -1400,7 +1406,7 @@ var STORE='arqueria:datos:v1';
 var WV=/;\s*wv\)/.test(navigator.userAgent||'');
 
 /* ---- ¿conserva este móvil lo que la app guarda? ---- */
-var APP_VER=119;   /* debe coincidir con el número de arquero-vNN en sw.js */
+var APP_VER=120;   /* debe coincidir con el número de arquero-vNN en sw.js */
 var ALM={ok:true,causa:'',persist:null,primera:0,aperturas:0,previa:0};
 var LIMITE_ALM=5242880;   /* caracteres que admite el navegador por página, más o menos */
 function pruebaAlmacen(){
@@ -1471,7 +1477,8 @@ function tarjetaMovil(){
   if(ALM.persist!==true&&navigator.storage&&navigator.storage.persist) h+='<button class="mini" data-act="pidepersist" style="margin-bottom:10px">Pedir protección</button>';
   h+='<div class="barra"><i style="width:'+pc+'%;'+(pc>=85?'background:var(--red)':'')+'"></i></div>'
     +'<p class="nota" style="margin-top:6px">Espacio de la app: <b>'+pc+' %</b> de los ~5 MB que el navegador permite a esta app (no es la memoria del móvil, que está bien)'+(pc>=85?' · <b style="color:var(--red)">casi lleno</b>: descarga una copia y quita fotos pesadas o muy grandes.':'.')+'</p>'
-  h+='<button class="act" data-act="reducirfotos" style="margin-top:6px">Reducir el peso de las fotos guardadas</button>';
+  h+='<button class="act" data-act="reducirfotos" style="margin-top:6px">Reducir el peso de las fotos guardadas</button>'
+    +'<button class="act act2" data-act="fotosdib" style="margin-top:6px">Cambiar fotos de animales por dibujos</button>';
   return h+'</div>';
 }
 function val(s){ return s==null?0:s==='M'?0:s==='X'?10:Number(s); }
@@ -2482,6 +2489,46 @@ function usoMemoria(){
 }
 
 /* recomprime las fotos ya guardadas (objetos con data/w/h) a un tamaño menor; solo cambia la foto si queda más ligera */
+/* ---- dibujos de animales para los puestos: ocupan unos 500 bytes cada uno, frente a unos 15.000 de una foto ---- */
+var DIB={"jabali":["Jabalí","<path d=\"M20 24Q48 6 74 24L70 32Q48 18 24 32Z\" fill=\"#3d2a1a\"/><ellipse cx=\"46\" cy=\"38\" rx=\"30\" ry=\"17\" fill=\"#7a5230\"/><path d=\"M70 28L92 38 90 46 72 48Z\" fill=\"#7a5230\"/><ellipse cx=\"91\" cy=\"42\" rx=\"5\" ry=\"4.5\" fill=\"#d4a97e\"/><path d=\"M71 28L77 16 82 29Z\" fill=\"#3d2a1a\"/><path d=\"M86 47L91 40 89 48Z\" fill=\"#fff\"/><circle cx=\"81\" cy=\"36\" r=\"1.8\" fill=\"#111\"/><rect x=\"26\" y=\"50\" width=\"5\" height=\"16\" rx=\"2\" fill=\"#4a3320\"/><rect x=\"36\" y=\"52\" width=\"5\" height=\"16\" rx=\"2\" fill=\"#4a3320\"/><rect x=\"58\" y=\"52\" width=\"5\" height=\"16\" rx=\"2\" fill=\"#4a3320\"/><rect x=\"68\" y=\"50\" width=\"5\" height=\"16\" rx=\"2\" fill=\"#4a3320\"/><path d=\"M16 34Q10 30 12 26\" stroke=\"#3d2a1a\" stroke-width=\"3\" fill=\"none\"/>"],"ciervo":["Ciervo","<ellipse cx=\"44\" cy=\"38\" rx=\"28\" ry=\"14\" fill=\"#a8683a\"/><path d=\"M66 32L78 14 88 18 86 32 88 44 72 46Z\" fill=\"#a8683a\"/><ellipse cx=\"88\" cy=\"40\" rx=\"5\" ry=\"4\" fill=\"#3d2a1a\"/><circle cx=\"80\" cy=\"24\" r=\"1.8\" fill=\"#111\"/><path d=\"M80 14L76 2M78 8L70 6M82 12L88 2M85 8L93 6\" stroke=\"#6b4423\" stroke-width=\"2.4\" stroke-linecap=\"round\" fill=\"none\"/><path d=\"M70 18L64 12 72 22Z\" fill=\"#8a5530\"/><rect x=\"24\" y=\"48\" width=\"4\" height=\"20\" rx=\"2\" fill=\"#8a5530\"/><rect x=\"32\" y=\"50\" width=\"4\" height=\"18\" rx=\"2\" fill=\"#8a5530\"/><rect x=\"56\" y=\"50\" width=\"4\" height=\"18\" rx=\"2\" fill=\"#8a5530\"/><rect x=\"64\" y=\"48\" width=\"4\" height=\"20\" rx=\"2\" fill=\"#8a5530\"/><ellipse cx=\"44\" cy=\"46\" rx=\"24\" ry=\"5\" fill=\"#e8cfa8\"/><circle cx=\"17\" cy=\"34\" r=\"3\" fill=\"#f3e6cf\"/>"],"corzo":["Corzo","<ellipse cx=\"42\" cy=\"38\" rx=\"26\" ry=\"13\" fill=\"#b9753f\"/><path d=\"M62 32L74 16 84 20 82 32 84 42 68 44Z\" fill=\"#b9753f\"/><ellipse cx=\"85\" cy=\"39\" rx=\"4\" ry=\"3.5\" fill=\"#222\"/><circle cx=\"77\" cy=\"26\" r=\"1.8\" fill=\"#111\"/><path d=\"M76 16L74 6M82 18L86 8\" stroke=\"#6b4423\" stroke-width=\"2\" stroke-linecap=\"round\"/><path d=\"M66 20L58 14 68 26Z\" fill=\"#9a5f30\"/><ellipse cx=\"18\" cy=\"38\" rx=\"4\" ry=\"6\" fill=\"#fff6e6\"/><rect x=\"24\" y=\"48\" width=\"4\" height=\"20\" rx=\"2\" fill=\"#9a5f30\"/><rect x=\"32\" y=\"50\" width=\"4\" height=\"18\" rx=\"2\" fill=\"#9a5f30\"/><rect x=\"52\" y=\"50\" width=\"4\" height=\"18\" rx=\"2\" fill=\"#9a5f30\"/><rect x=\"60\" y=\"48\" width=\"4\" height=\"20\" rx=\"2\" fill=\"#9a5f30\"/>"],"zorro":["Zorro","<path d=\"M6 40Q0 20 20 28 28 34 30 42Z\" fill=\"#e0742a\"/><path d=\"M6 40Q4 34 8 31\" stroke=\"#fff\" stroke-width=\"4\" fill=\"none\"/><ellipse cx=\"46\" cy=\"40\" rx=\"24\" ry=\"12\" fill=\"#e0742a\"/><path d=\"M64 34L74 20 90 40 76 48Z\" fill=\"#e0742a\"/><path d=\"M74 20L72 8 82 16Z\" fill=\"#e0742a\"/><path d=\"M76 40L90 40 76 48Z\" fill=\"#fff4e6\"/><circle cx=\"91\" cy=\"40\" r=\"2.4\" fill=\"#111\"/><circle cx=\"78\" cy=\"30\" r=\"1.6\" fill=\"#111\"/><rect x=\"34\" y=\"50\" width=\"4\" height=\"14\" rx=\"2\" fill=\"#3a2418\"/><rect x=\"44\" y=\"52\" width=\"4\" height=\"12\" rx=\"2\" fill=\"#3a2418\"/><rect x=\"58\" y=\"52\" width=\"4\" height=\"12\" rx=\"2\" fill=\"#3a2418\"/><rect x=\"66\" y=\"50\" width=\"4\" height=\"14\" rx=\"2\" fill=\"#3a2418\"/>"],"lobo":["Lobo","<path d=\"M8 38Q2 30 14 30L26 36Z\" fill=\"#6f7780\"/><ellipse cx=\"44\" cy=\"38\" rx=\"26\" ry=\"13\" fill=\"#7d868f\"/><path d=\"M62 30L74 20 92 38 78 46 64 44Z\" fill=\"#7d868f\"/><path d=\"M72 22L72 8 82 18Z\" fill=\"#6f7780\"/><path d=\"M76 40L92 38 78 46Z\" fill=\"#d8dde2\"/><circle cx=\"92\" cy=\"38\" r=\"2.4\" fill=\"#111\"/><circle cx=\"79\" cy=\"30\" r=\"1.6\" fill=\"#111\"/><rect x=\"30\" y=\"48\" width=\"4\" height=\"18\" rx=\"2\" fill=\"#6f7780\"/><rect x=\"40\" y=\"50\" width=\"4\" height=\"16\" rx=\"2\" fill=\"#6f7780\"/><rect x=\"56\" y=\"50\" width=\"4\" height=\"16\" rx=\"2\" fill=\"#6f7780\"/><rect x=\"64\" y=\"48\" width=\"4\" height=\"18\" rx=\"2\" fill=\"#6f7780\"/>"],"oso":["Oso","<ellipse cx=\"44\" cy=\"38\" rx=\"30\" ry=\"19\" fill=\"#6a4426\"/><circle cx=\"76\" cy=\"28\" r=\"13\" fill=\"#6a4426\"/><circle cx=\"70\" cy=\"17\" r=\"4\" fill=\"#6a4426\"/><circle cx=\"82\" cy=\"17\" r=\"4\" fill=\"#6a4426\"/><ellipse cx=\"86\" cy=\"32\" rx=\"7\" ry=\"5.5\" fill=\"#caa57a\"/><circle cx=\"90\" cy=\"30\" r=\"2.2\" fill=\"#111\"/><circle cx=\"77\" cy=\"25\" r=\"1.8\" fill=\"#111\"/><rect x=\"22\" y=\"50\" width=\"8\" height=\"16\" rx=\"2\" fill=\"#53341c\"/><rect x=\"36\" y=\"52\" width=\"8\" height=\"14\" rx=\"2\" fill=\"#53341c\"/><rect x=\"56\" y=\"52\" width=\"8\" height=\"14\" rx=\"2\" fill=\"#53341c\"/><rect x=\"66\" y=\"50\" width=\"8\" height=\"16\" rx=\"2\" fill=\"#53341c\"/>"],"conejo":["Conejo","<ellipse cx=\"38\" cy=\"46\" rx=\"26\" ry=\"16\" fill=\"#c9c1b8\"/><circle cx=\"62\" cy=\"42\" r=\"12\" fill=\"#c9c1b8\"/><path d=\"M58 34L56 6 64 6 66 34Z\" fill=\"#c9c1b8\"/><path d=\"M62 34L66 10 72 12 70 36Z\" fill=\"#c9c1b8\"/><path d=\"M59 30L58 12 62 12 63 30Z\" fill=\"#f2b8c0\"/><circle cx=\"73\" cy=\"44\" r=\"2.4\" fill=\"#e58a98\"/><circle cx=\"67\" cy=\"40\" r=\"1.8\" fill=\"#111\"/><circle cx=\"12\" cy=\"46\" r=\"6\" fill=\"#fff\"/><ellipse cx=\"34\" cy=\"60\" rx=\"12\" ry=\"4\" fill=\"#b3aaa0\"/>"],"liebre":["Liebre","<ellipse cx=\"38\" cy=\"44\" rx=\"30\" ry=\"14\" fill=\"#b68a4f\"/><path d=\"M62 38L76 28 86 42 70 50Z\" fill=\"#b68a4f\"/><path d=\"M70 30L58 4 66 3 78 28Z\" fill=\"#b68a4f\"/><path d=\"M74 28L72 2 79 4 80 28Z\" fill=\"#9a7440\"/><circle cx=\"86\" cy=\"42\" r=\"2.2\" fill=\"#222\"/><circle cx=\"77\" cy=\"35\" r=\"1.6\" fill=\"#111\"/><ellipse cx=\"14\" cy=\"42\" rx=\"4\" ry=\"5\" fill=\"#fff\"/><path d=\"M22 54L10 66 30 66Z\" fill=\"#9a7440\"/>"],"pavo":["Pavo","<path d=\"M30 40Q4 38 6 10 16 26 24 4 30 24 38 4 42 24 50 8 50 30Z\" fill=\"#2f7d6b\"/><circle cx=\"14\" cy=\"14\" r=\"2.5\" fill=\"#d9b33a\"/><circle cx=\"26\" cy=\"12\" r=\"2.5\" fill=\"#d9b33a\"/><circle cx=\"38\" cy=\"12\" r=\"2.5\" fill=\"#d9b33a\"/><ellipse cx=\"50\" cy=\"44\" rx=\"20\" ry=\"14\" fill=\"#7a4a24\"/><path d=\"M62 40L70 18 76 18 72 42Z\" fill=\"#7a4a24\"/><circle cx=\"74\" cy=\"17\" r=\"6\" fill=\"#4a6fb0\"/><path d=\"M79 17L88 20 79 22Z\" fill=\"#e6a830\"/><path d=\"M76 24Q80 32 74 30Z\" fill=\"#d23a3a\"/><circle cx=\"75\" cy=\"15\" r=\"1.3\" fill=\"#111\"/><rect x=\"46\" y=\"56\" width=\"3\" height=\"12\" fill=\"#d9a35b\"/><rect x=\"56\" y=\"56\" width=\"3\" height=\"12\" fill=\"#d9a35b\"/>"],"puma":["Puma","<path d=\"M6 44Q0 28 14 34L26 44Z\" fill=\"#c79a5a\"/><ellipse cx=\"44\" cy=\"42\" rx=\"28\" ry=\"12\" fill=\"#c79a5a\"/><circle cx=\"76\" cy=\"34\" r=\"11\" fill=\"#c79a5a\"/><path d=\"M69 26L68 16 76 22Z\" fill=\"#c79a5a\"/><path d=\"M82 24L86 16 88 28Z\" fill=\"#c79a5a\"/><ellipse cx=\"82\" cy=\"39\" rx=\"6\" ry=\"4.5\" fill=\"#f1e1c3\"/><circle cx=\"86\" cy=\"37\" r=\"2\" fill=\"#7a3d3d\"/><circle cx=\"78\" cy=\"31\" r=\"1.8\" fill=\"#111\"/><rect x=\"26\" y=\"50\" width=\"5\" height=\"16\" rx=\"2\" fill=\"#a97d44\"/><rect x=\"36\" y=\"52\" width=\"5\" height=\"14\" rx=\"2\" fill=\"#a97d44\"/><rect x=\"56\" y=\"52\" width=\"5\" height=\"14\" rx=\"2\" fill=\"#a97d44\"/><rect x=\"66\" y=\"50\" width=\"5\" height=\"16\" rx=\"2\" fill=\"#a97d44\"/>"],"cabra":["Cabra","<ellipse cx=\"44\" cy=\"38\" rx=\"28\" ry=\"14\" fill=\"#e8e4dc\"/><path d=\"M64 32L74 16 84 20 82 34 84 44 70 46Z\" fill=\"#e8e4dc\"/><path d=\"M76 16Q72 4 60 4\" stroke=\"#6b5a45\" stroke-width=\"3.2\" fill=\"none\" stroke-linecap=\"round\"/><path d=\"M82 18Q84 6 74 2\" stroke=\"#6b5a45\" stroke-width=\"3.2\" fill=\"none\" stroke-linecap=\"round\"/><path d=\"M84 40Q86 52 82 54Z\" fill=\"#fff\"/><circle cx=\"79\" cy=\"26\" r=\"1.8\" fill=\"#111\"/><ellipse cx=\"86\" cy=\"38\" rx=\"3\" ry=\"3.5\" fill=\"#bba88e\"/><rect x=\"24\" y=\"48\" width=\"4\" height=\"18\" rx=\"2\" fill=\"#c7c1b4\"/><rect x=\"32\" y=\"50\" width=\"4\" height=\"16\" rx=\"2\" fill=\"#c7c1b4\"/><rect x=\"56\" y=\"50\" width=\"4\" height=\"16\" rx=\"2\" fill=\"#c7c1b4\"/><rect x=\"64\" y=\"48\" width=\"4\" height=\"18\" rx=\"2\" fill=\"#c7c1b4\"/>"],"castor":["Castor","<ellipse cx=\"46\" cy=\"42\" rx=\"28\" ry=\"17\" fill=\"#7d5532\"/><circle cx=\"76\" cy=\"38\" r=\"11\" fill=\"#7d5532\"/><circle cx=\"72\" cy=\"28\" r=\"3.5\" fill=\"#5f3f25\"/><rect x=\"80\" y=\"40\" width=\"5\" height=\"7\" rx=\"1\" fill=\"#fff6dd\"/><ellipse cx=\"83\" cy=\"36\" rx=\"4\" ry=\"3\" fill=\"#2a1a10\"/><circle cx=\"77\" cy=\"34\" r=\"1.8\" fill=\"#111\"/><path d=\"M18 50L2 44 4 62 20 62Z\" fill=\"#4a3320\"/><path d=\"M6 48L16 52M6 54L16 58\" stroke=\"#2f2015\" stroke-width=\"1.2\"/><rect x=\"40\" y=\"56\" width=\"6\" height=\"10\" rx=\"2\" fill=\"#5f3f25\"/><rect x=\"58\" y=\"56\" width=\"6\" height=\"10\" rx=\"2\" fill=\"#5f3f25\"/>"],"buitre":["Buitre","<path d=\"M14 60L30 30 54 24 70 36 64 60Z\" fill=\"#4a3a2c\"/><path d=\"M14 60L24 44 40 52Z\" fill=\"#33281d\"/><path d=\"M60 34L66 14 76 14 76 28Z\" fill=\"#c9a38a\"/><circle cx=\"72\" cy=\"14\" r=\"8\" fill=\"#d9b09a\"/><path d=\"M78 12Q92 12 90 22 84 18 79 18Z\" fill=\"#e6b53a\"/><path d=\"M60 34Q70 36 76 28 70 42 58 42Z\" fill=\"#f1ece4\"/><circle cx=\"73\" cy=\"12\" r=\"1.6\" fill=\"#111\"/><rect x=\"40\" y=\"58\" width=\"3\" height=\"8\" fill=\"#9a8a78\"/><rect x=\"50\" y=\"58\" width=\"3\" height=\"8\" fill=\"#9a8a78\"/>"],"serpiente":["Serpiente","<path d=\"M8 54Q24 38 36 52T62 50 78 40\" stroke=\"#4f9a3d\" stroke-width=\"10\" fill=\"none\" stroke-linecap=\"round\"/><path d=\"M8 54Q24 38 36 52T62 50 78 40\" stroke=\"#d9d34a\" stroke-width=\"3\" fill=\"none\" stroke-dasharray=\"4 7\" stroke-linecap=\"round\"/><ellipse cx=\"82\" cy=\"36\" rx=\"11\" ry=\"8\" fill=\"#4f9a3d\"/><circle cx=\"85\" cy=\"33\" r=\"1.8\" fill=\"#111\"/><path d=\"M92 38L98 36M92 38L98 41\" stroke=\"#d23a3a\" stroke-width=\"1.6\"/>"],"rana":["Rana","<ellipse cx=\"46\" cy=\"46\" rx=\"28\" ry=\"16\" fill=\"#58a545\"/><path d=\"M26 54Q10 56 8 66L28 66Z\" fill=\"#3f8a33\"/><path d=\"M60 54Q74 52 90 64L64 66Z\" fill=\"#3f8a33\"/><ellipse cx=\"46\" cy=\"52\" rx=\"20\" ry=\"8\" fill=\"#cfe58a\"/><circle cx=\"64\" cy=\"26\" r=\"7\" fill=\"#58a545\"/><circle cx=\"80\" cy=\"28\" r=\"7\" fill=\"#58a545\"/><circle cx=\"64\" cy=\"26\" r=\"4\" fill=\"#fff\"/><circle cx=\"80\" cy=\"28\" r=\"4\" fill=\"#fff\"/><circle cx=\"65\" cy=\"26\" r=\"2\" fill=\"#111\"/><circle cx=\"81\" cy=\"28\" r=\"2\" fill=\"#111\"/><path d=\"M62 42Q74 48 88 42\" stroke=\"#2f6a26\" stroke-width=\"2\" fill=\"none\"/>"],"mapache":["Mapache","<path d=\"M6 44Q0 30 14 36L26 44Z\" fill=\"#8c8f94\"/><path d=\"M6 42L12 38M8 46L16 40\" stroke=\"#222\" stroke-width=\"3\"/><ellipse cx=\"44\" cy=\"42\" rx=\"26\" ry=\"14\" fill=\"#8c8f94\"/><circle cx=\"74\" cy=\"34\" r=\"12\" fill=\"#a4a7ab\"/><path d=\"M68 25L66 15 74 21Z\" fill=\"#8c8f94\"/><path d=\"M80 23L84 15 86 26Z\" fill=\"#8c8f94\"/><path d=\"M63 31H85V37H63Z\" fill=\"#2a2a2a\"/><ellipse cx=\"86\" cy=\"39\" rx=\"5\" ry=\"4\" fill=\"#d9dadc\"/><circle cx=\"90\" cy=\"38\" r=\"2\" fill=\"#111\"/><circle cx=\"72\" cy=\"34\" r=\"2\" fill=\"#fff\"/><circle cx=\"80\" cy=\"34\" r=\"2\" fill=\"#fff\"/><rect x=\"30\" y=\"50\" width=\"5\" height=\"14\" rx=\"2\" fill=\"#4a4a4a\"/><rect x=\"40\" y=\"52\" width=\"5\" height=\"12\" rx=\"2\" fill=\"#4a4a4a\"/><rect x=\"56\" y=\"52\" width=\"5\" height=\"12\" rx=\"2\" fill=\"#4a4a4a\"/><rect x=\"64\" y=\"50\" width=\"5\" height=\"14\" rx=\"2\" fill=\"#4a4a4a\"/>"],"lince":["Lince","<ellipse cx=\"44\" cy=\"42\" rx=\"28\" ry=\"12\" fill=\"#c8924d\"/><circle cx=\"76\" cy=\"34\" r=\"12\" fill=\"#c8924d\"/><path d=\"M68 26L66 10 76 20Z\" fill=\"#c8924d\"/><path d=\"M82 22L88 10 88 28Z\" fill=\"#c8924d\"/><path d=\"M66 10L66 5M88 10L88 5\" stroke=\"#222\" stroke-width=\"2\"/><path d=\"M66 38L62 46 72 42ZM88 38L94 46 82 42Z\" fill=\"#f2e5cc\"/><ellipse cx=\"82\" cy=\"39\" rx=\"5\" ry=\"4\" fill=\"#f2e5cc\"/><circle cx=\"86\" cy=\"37\" r=\"2\" fill=\"#7a3d3d\"/><circle cx=\"78\" cy=\"31\" r=\"1.8\" fill=\"#111\"/><circle cx=\"34\" cy=\"38\" r=\"2\" fill=\"#6b4220\"/><circle cx=\"46\" cy=\"44\" r=\"2\" fill=\"#6b4220\"/><circle cx=\"56\" cy=\"38\" r=\"2\" fill=\"#6b4220\"/><circle cx=\"26\" cy=\"46\" r=\"2\" fill=\"#6b4220\"/><rect x=\"8\" y=\"42\" width=\"14\" height=\"5\" rx=\"2\" fill=\"#c8924d\"/><rect x=\"28\" y=\"50\" width=\"5\" height=\"16\" rx=\"2\" fill=\"#a8763a\"/><rect x=\"38\" y=\"52\" width=\"5\" height=\"14\" rx=\"2\" fill=\"#a8763a\"/><rect x=\"56\" y=\"52\" width=\"5\" height=\"14\" rx=\"2\" fill=\"#a8763a\"/><rect x=\"66\" y=\"50\" width=\"5\" height=\"16\" rx=\"2\" fill=\"#a8763a\"/>"],"pato":["Pato","<ellipse cx=\"42\" cy=\"46\" rx=\"28\" ry=\"15\" fill=\"#8a6a42\"/><path d=\"M12 42L2 34 20 38Z\" fill=\"#6b4f2f\"/><path d=\"M52 40Q60 30 62 28L66 18Z\" fill=\"#8a6a42\"/><circle cx=\"70\" cy=\"24\" r=\"10\" fill=\"#2f7d5a\"/><rect x=\"58\" y=\"30\" width=\"12\" height=\"3\" fill=\"#fff\"/><path d=\"M78 24L92 28 78 30Z\" fill=\"#e6b83a\"/><circle cx=\"72\" cy=\"21\" r=\"1.7\" fill=\"#111\"/><path d=\"M48 54Q60 52 70 46\" stroke=\"#6b4f2f\" stroke-width=\"3\" fill=\"none\"/><path d=\"M34 60L30 68 44 68Z\" fill=\"#e6902f\"/>"],"aguila":["Águila","<path d=\"M22 62L26 34 50 26 68 38 62 62Z\" fill=\"#6b4a2c\"/><path d=\"M22 62L30 46 44 56Z\" fill=\"#4f351d\"/><path d=\"M58 36L64 16 74 16 74 30Z\" fill=\"#6b4a2c\"/><circle cx=\"70\" cy=\"16\" r=\"8\" fill=\"#f1ece4\"/><path d=\"M76 14Q92 14 90 24 82 20 76 20Z\" fill=\"#e6b53a\"/><circle cx=\"72\" cy=\"14\" r=\"1.6\" fill=\"#111\"/><path d=\"M56 62L56 68M64 62L64 68\" stroke=\"#e6b53a\" stroke-width=\"3\"/><path d=\"M26 38L8 30 24 48Z\" fill=\"#4f351d\"/>"],"buho":["Búho","<ellipse cx=\"50\" cy=\"40\" rx=\"22\" ry=\"26\" fill=\"#8a6540\"/><path d=\"M32 18L28 6 42 14ZM68 18L72 6 58 14Z\" fill=\"#8a6540\"/><ellipse cx=\"50\" cy=\"44\" rx=\"13\" ry=\"16\" fill=\"#e9d8b5\"/><circle cx=\"41\" cy=\"26\" r=\"9\" fill=\"#f6ecd2\"/><circle cx=\"59\" cy=\"26\" r=\"9\" fill=\"#f6ecd2\"/><circle cx=\"41\" cy=\"26\" r=\"5\" fill=\"#e6a82a\"/><circle cx=\"59\" cy=\"26\" r=\"5\" fill=\"#e6a82a\"/><circle cx=\"41\" cy=\"26\" r=\"2.4\" fill=\"#111\"/><circle cx=\"59\" cy=\"26\" r=\"2.4\" fill=\"#111\"/><path d=\"M47 30L53 30 50 38Z\" fill=\"#c9852a\"/><path d=\"M44 46H56M44 52H56M45 58H55\" stroke=\"#c4a979\" stroke-width=\"2\"/><path d=\"M42 66L40 69M50 66L50 69M58 66L60 69\" stroke=\"#c9852a\" stroke-width=\"2.4\"/>"],"ganso":["Ganso","<ellipse cx=\"38\" cy=\"48\" rx=\"28\" ry=\"15\" fill=\"#f4f1ea\"/><path d=\"M10 44L0 38 14 40Z\" fill=\"#e5e0d6\"/><path d=\"M56 42L62 14 70 14 70 44Z\" fill=\"#f4f1ea\"/><circle cx=\"68\" cy=\"12\" r=\"7\" fill=\"#f4f1ea\"/><path d=\"M73 10L90 13 74 17Z\" fill=\"#e6902f\"/><circle cx=\"69\" cy=\"10\" r=\"1.5\" fill=\"#111\"/><path d=\"M28 50Q44 38 58 50\" stroke=\"#d9d3c6\" stroke-width=\"3\" fill=\"none\"/><path d=\"M30 60L26 68 40 68Z\" fill=\"#e6902f\"/>"]};
+function dibSvg(k){ return DIB[k]?'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 70">'+DIB[k][1]+'</svg>':''; }
+function dibClave(nombre){
+  var n=String(nombre||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim(); if(!n) return null;
+  var alias={venado:'ciervo',gamo:'ciervo',cierva:'ciervo',ciervos:'ciervo',jabali:'jabali',cerdo:'jabali',marrano:'jabali',zorra:'zorro',lobos:'lobo',osos:'oso',conejos:'conejo',liebres:'liebre',
+    pavos:'pavo',cabras:'cabra','cabra montes':'cabra',macho:'cabra',buitres:'buitre',serpientes:'serpiente',culebra:'serpiente',vibora:'serpiente',ranas:'rana',sapo:'rana',
+    mapaches:'mapache',linces:'lince',patos:'pato',ganso:'ganso',gansos:'ganso',oca:'ganso',aguilas:'aguila',aguila:'aguila',buhos:'buho',lechuza:'buho',castores:'castor',pumas:'puma',leon:'puma',corzos:'corzo'};
+  if(alias[n]) return alias[n];
+  var ks=Object.keys(DIB), i;
+  for(i=0;i<ks.length;i++) if(n===ks[i]) return ks[i];
+  for(i=0;i<ks.length;i++) if(n.indexOf(ks[i])===0||ks[i].indexOf(n)===0&&n.length>=3) return ks[i];
+  return null;
+}
+function anDe(t,p){ if(t==='animal3'){ var r=r3Actual(); return r?an3(r,Number(p),true):null; } var rr=recActual(); return rr?animal(rr,p):null; }
+function dibPicture(an,t,p){
+  var at=' data-act="dibabrir" data-t="'+t+'" data-p="'+p+'"';
+  if(an.dib&&DIB[an.dib]) return '<div class="dib"'+at+' title="Cambiar dibujo">'+dibSvg(an.dib)+'</div>';
+  if(an.foto) return '<img src="data:image/jpeg;base64,'+an.foto.data+'" alt="Foto del puesto"'+at+'>';
+  return '<div class="ph"'+at+'>Dibujo</div>';
+}
+function dibPicker(t,p){
+  var o=C.dibAbierto; if(!o||o.t!==t||String(o.p)!==String(p)) return '';
+  var at=' data-t="'+t+'" data-p="'+p+'"';
+  return '<div class="dibgrid">'+Object.keys(DIB).map(function(k){
+      return '<button data-act="dibelige" data-k="'+k+'"'+at+'>'+dibSvg(k)+'<span>'+esc(DIB[k][0])+'</span></button>'; }).join('')+'</div>'
+    +'<div class="tecbar" style="margin:6px 0 10px"><button class="mini" data-act="'+(t==='animal3'?'fotoanimal3':'fotoanimal')+'" data-pn="'+p+'" data-pu="'+p+'">Usar una foto</button>'
+    +'<button class="mini" data-act="dibquita"'+at+'>Quitar</button><button class="mini" data-act="dibcierra">Cerrar</button></div>';
+}
+/* cambia las fotos de animales por su dibujo cuando el nombre coincide (libera mucho espacio) */
+function fotosPorDibujos(){
+  var lista=[];
+  ['rec3dFotos','rec2dFotos'].forEach(function(kf){ var F=D[kf]||{}; Object.keys(F).forEach(function(s){ Object.keys(F[s]||{}).forEach(function(p){ if(F[s][p]) lista.push(F[s][p]); }); }); });
+  (D.campos||[]).forEach(function(c){ Object.keys(c.animales||{}).forEach(function(k){ if(c.animales[k]) lista.push(c.animales[k]); }); });
+  var antes=usoMemoria(), n=0, sin=0;
+  lista.forEach(function(an){ if(!an.foto) return; var k=dibClave(an.nombre); if(k){ an.dib=k; an.foto=null; n++; } else sin++; });
+  if(!n){ toast(sin?'Ninguna foto tiene un nombre de animal con dibujo ('+sin+' fotos sin cambiar).':'No hay fotos de animales que cambiar.'); return; }
+  save(); render();
+  var lib=Math.max(0,antes-usoMemoria()); toast('Hecho: '+n+(n===1?' foto cambiada':' fotos cambiadas')+' por '+(n===1?'su dibujo':'dibujos')+', unos '+(lib>=104858?(lib/1048576).toFixed(1).replace('.',',')+' MB':Math.round(lib/1024)+' KB')+' liberados.'+(sin?' '+sin+(sin===1?' queda':' quedan')+' como foto (nombre sin dibujo).':''));
+}
 function reducirFotosGuardadas(){
   var lista=[], vistos=[];
   (function rec(o){
@@ -3105,8 +3152,8 @@ function cargarFoto(file){
           if(t2){ if(!t2.fotos) t2.fotos=[]; if(t2.fotos.length<maxFotosFicha(destino.lista)) t2.fotos.push(dat); }
           C.fotoDestino=null;
         }
-        else if(destino&&destino.tipo==='animal3'){ var r3b=r3Actual(); if(r3b) an3(r3b,destino.pn,true).foto=dat; C.fotoDestino=null; }
-        else if(destino){ var rr=recActual(); if(rr) animal(rr,destino.pu).foto=dat; C.fotoDestino=null; }
+        else if(destino&&destino.tipo==='animal3'){ var r3b=r3Actual(); if(r3b) (function(o){ o.foto=dat; o.dib=null; })(an3(r3b,destino.pn,true)); C.fotoDestino=null; }
+        else if(destino){ var rr=recActual(); if(rr) (function(o){ o.foto=dat; o.dib=null; })(animal(rr,destino.pu)); C.fotoDestino=null; }
         else D.arqueros[U.fotoIdx].foto=dat;
         save(); render(); toast('Foto guardada');
       }catch(e){ toast('No se pudo procesar la imagen.'); }
@@ -4884,10 +4931,9 @@ function pantallaPuesto(r){
     +(C.idx+1)+' de '+r.puestos+' · '+esc(D.campos[r.campo].nombre)
     +(cerrado?' · cerrado':'')+'</span></div>'
     +'<div class="animal">'
-    +(an.foto?'<img src="data:image/jpeg;base64,'+an.foto.data+'" alt="Figura" data-act="fotoanimal" data-pu="'+pu+'">'
-             :'<div class="ph" data-act="fotoanimal" data-pu="'+pu+'">Foto</div>')
+    +dibPicture(an,'animal',pu)
     +'<input placeholder="Nombre del animal" list="animales" maxlength="28" data-animal="'+pu+'" value="'+esc(an.nombre)+'">'
-    +'</div>';
+    +'</div>'+dibPicker('animal',pu);
 
   if(oculta){
     h+='<div class="distrow"><span class="bolita" style="background:'+est.color+'"></span>'
@@ -5918,11 +5964,10 @@ function r3Puesto(r){
     +'<p class="stat">'+esc(nombreArq(a))+' · '+fecha(r.fecha)+' · '+esc(sitio(r.site))+(r.comp?' · competición':'')+noctTxt(r)+'</p>';
   var an=an3(r,pn);
   h+='<div class="animal">'
-    +(an.foto?'<img src="data:image/jpeg;base64,'+an.foto.data+'" alt="Foto del puesto" data-act="fotoanimal3" data-pn="'+pn+'">'
-             :'<div class="ph" data-act="fotoanimal3" data-pn="'+pn+'">Foto</div>')
+    +dibPicture(an,'animal3',pn)
     +'<input placeholder="Nombre del animal" list="animales3" maxlength="28" data-animal3="'+pn+'" value="'+esc(an.nombre)+'">'
-    +'<datalist id="animales3">'+['Jabalí','Ciervo','Corzo','Zorro','Lobo','Oso','Conejo','Pavo','Puma','Cabra','Castor','Buitre','Serpiente','Rana','Mapache','Lince'].map(function(x){ return '<option value="'+x+'">'; }).join('')+'</datalist></div>';
-  if(an.foto) h+='<div class="tecbar" style="margin:-4px 0 10px"><button class="mini" data-act="fotodel3" data-pn="'+pn+'">Quitar foto</button></div>';
+    +'<datalist id="animales3">'+['Jabalí','Ciervo','Corzo','Zorro','Lobo','Oso','Conejo','Pavo','Puma','Cabra','Castor','Buitre','Serpiente','Rana','Mapache','Lince'].map(function(x){ return '<option value="'+x+'">'; }).join('')+'</datalist></div>'+dibPicker('animal3',pn);
+  if(an.foto||an.dib) h+='<div class="tecbar" style="margin:-4px 0 10px"><button class="mini" data-act="fotodel3" data-pn="'+pn+'">Quitar '+(an.dib?'dibujo':'foto')+'</button></div>';
   if(!r.cerrado) h+='<div class="distrow"><span class="distlab">Distancia de este puesto</span>'
     +'<input type="number" inputmode="decimal" class="distinp" data-r3pdist="'+pn+'" placeholder="m" value="'+(r.dist[pn]||'')+'"><span class="distlab">m</span></div>';
   var t=r.tiros[i], suma=0; t.forEach(function(v){ suma+=pts3(v); });
@@ -6601,9 +6646,14 @@ document.getElementById('app').addEventListener('click',function(ev){
   else if(a==='fvisto'){ var fk='e'+Number(b.dataset.n); if(!D.formVistas) D.formVistas={};
     if(D.formVistas[fk]) delete D.formVistas[fk]; else D.formVistas[fk]=1;
     save(); var fy=window.pageYOffset; render(); window.scrollTo(0,fy); }
+  else if(a==='dibabrir'){ var o0=C.dibAbierto; C.dibAbierto=(o0&&o0.t===b.dataset.t&&String(o0.p)===String(b.dataset.p))?null:{t:b.dataset.t,p:b.dataset.p}; render(); }
+  else if(a==='dibcierra'){ C.dibAbierto=null; render(); }
+  else if(a==='dibelige'){ var an1=anDe(b.dataset.t,b.dataset.p);
+    if(an1){ an1.dib=b.dataset.k; an1.foto=null; if(!String(an1.nombre||'').trim()) an1.nombre=DIB[b.dataset.k][0]; C.dibAbierto=null; save(); render(); } }
+  else if(a==='dibquita'){ var an2=anDe(b.dataset.t,b.dataset.p); if(an2){ an2.dib=null; an2.foto=null; C.dibAbierto=null; save(); render(); } }
   else if(a==='fotoanimal3'){ C.fotoDestino={tipo:'animal3',pn:Number(b.dataset.pn)};
     var fi3=document.getElementById('fotoinput'); fi3.value=''; fi3.click(); }
-  else if(a==='fotodel3'){ var rq=r3Actual(); if(rq){ an3(rq,Number(b.dataset.pn),true).foto=null; save(); render(); } }
+  else if(a==='fotodel3'){ var rq=r3Actual(); if(rq){ (function(o){ o.foto=null; o.dib=null; })(an3(rq,Number(b.dataset.pn),true)); save(); render(); } }
   else if(a==='arqsec'){
     var ks=b.dataset.s, ik=Number(b.dataset.i);
     U.arqSec=(U.arqSec===ks)?null:ks; render();
@@ -6784,6 +6834,7 @@ document.getElementById('app').addEventListener('click',function(ev){
   }
   else if(a==='copiafotos'){ C.conFotos=(v==='1'); render(); }
   else if(a==='reducirfotos'){ reducirFotosGuardadas(); }
+  else if(a==='fotosdib'){ if(confirm('Se cambiarán las fotos de los animales por su dibujo cuando el nombre coincida. Las fotos cambiadas no se pueden recuperar (salvo desde una copia). ¿Continuar?')) fotosPorDibujos(); }
   else if(a==='bajarcopia'){ bajar(copiaJSON(C.conFotos!==false),
     nombreCopia(Date.now(),'json',C.conFotos===false),'application/json',function(){ marcaCopia(); render(); }); }
   else if(a==='copiaahora'){ var ncp=nombreCopia(Date.now(),'json',false);
