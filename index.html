@@ -470,20 +470,6 @@ table.grid tr td:last-child{border-radius:0 6px 6px 0;}
 .fdet p{margin:0;font-size:15px;line-height:1.42;white-space:pre-line;}
 .fdet .fxt{font-size:13.5px;color:var(--dim);}
 .fdet .act{margin-top:12px;}
-.fortd{display:flex;gap:12px;align-items:center;}
-.fortd svg{flex:none;width:132px;height:auto;background:#151C24;border-radius:10px;}
-.fortd .ftx{display:flex;flex-direction:column;gap:3px;min-width:0;}
-.fortd .ftx b{font-size:17px;font-weight:800;line-height:1.2;}
-.fortd .ftx span{font-size:13px;color:#E8833A;font-weight:600;}
-.fxp{margin:10px 0 0;color:var(--ink);font-size:15px;}
-.fg{stroke:#E9EFF4;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;fill:none;}
-.fh{stroke:#E9EFF4;stroke-width:2.6;fill:#151C24;}
-.fb{stroke:#E8833A;stroke-width:2.4;stroke-dasharray:4 3;fill:none;stroke-linecap:round;}
-.fa{stroke:#6FC38C;stroke-width:2.4;fill:none;stroke-linecap:round;}
-.fs{stroke:#4A5765;stroke-width:2;fill:none;stroke-linecap:round;}
-.fd{fill:#E8833A;}
-.wrap[data-t="fortalece"] .navtop .ttl{font-size:17px;line-height:1.15;}
-
 .animal{display:flex;gap:11px;align-items:center;margin-bottom:12px;}
 .animal img{width:74px;height:56px;border-radius:9px;object-fit:cover;flex:none;background:#151C24;}
 .animal .ph{width:74px;height:56px;border-radius:9px;background:#151C24;flex:none;
@@ -1420,7 +1406,7 @@ var STORE='arqueria:datos:v1';
 var WV=/;\s*wv\)/.test(navigator.userAgent||'');
 
 /* ---- ¿conserva este móvil lo que la app guarda? ---- */
-var APP_VER=122;   /* debe coincidir con el número de arquero-vNN en sw.js */
+var APP_VER=124;   /* debe coincidir con el número de arquero-vNN en sw.js */
 var ALM={ok:true,causa:'',persist:null,primera:0,aperturas:0,previa:0};
 var LIMITE_ALM=5242880;   /* caracteres que admite el navegador por página, más o menos */
 function pruebaAlmacen(){
@@ -1543,7 +1529,7 @@ function vaciasAlFinal(s){
 function reparable(s){ var k=tandasLlenas(s); return !complete(s)&&k>=1&&k<nE(s)&&vaciasAlFinal(s); }
 /* la mejor tirada completa de cada diana y de cada sitio (por media; con el arquero elegido o con todos) */
 function pantallaMejores(){
-  var arqs=D.arqueros, sel=(U.hArq==null)?arqActual().id:U.hArq, h='', hay=false;
+  var arqs=D.arqueros, sel=(U.hArq==null)?arqActual().id:U.hArq, h='', hay=false, cm='', sm='';
   if(arqs.length>1){
     h+='<div class="dosel" style="grid-template-columns:1fr"><select class="arq" data-hmarq>'
       +'<option value=""'+(sel===''?' selected':'')+'>Todos los arqueros</option>'
@@ -1565,7 +1551,7 @@ function pantallaMejores(){
     var propias=D.sessions.filter(function(x){ return modDe(x)===md.id&&(sel===''||x.arquero===sel); });
     if(filas){
       var inc=propias.filter(function(x){ return !complete(x); }).length;
-      h+='<div class="card"><div class="chead"><h2><span class="verd">'+descMod(md.id)+'</span></h2><span>mejor tirada</span></div>'+filas
+      cm+='<div class="card"><div class="chead"><h2><span class="verd">'+descMod(md.id)+'</span></h2><span>mejor tirada</span></div>'+filas
         +(inc?'<p class="nota" style="margin:10px 0 6px">Además hay '+inc+(inc===1?' tirada incompleta':' tiradas incompletas')+' que no cuenta'+(inc===1?'':'n')+'.</p>'
           +'<button class="mini" data-act="hrev" data-mod="'+md.id+'">Revisarla'+(inc===1?'':'s')+'</button>':'')+'</div>';
       return;
@@ -1573,13 +1559,13 @@ function pantallaMejores(){
     var otras=sel===''?[]:D.sessions.filter(function(x){ return modDe(x)===md.id&&x.arquero!==sel; });
     if(propias.length){
       var rep=propias.filter(reparable).length, n=propias.length;
-      h+='<div class="card"><div class="chead"><h2>'+descMod(md.id)+'</h2><span>sin tirada completa</span></div>'
+      sm+='<div class="card"><div class="chead"><h2>'+descMod(md.id)+'</h2><span>sin tirada completa</span></div>'
         +'<p class="nota">Hay '+n+(n===1?' tirada guardada':' tiradas guardadas')+', pero '+(n===1?'no está completa':'ninguna está completa')
         +', y por eso no sale ninguna como mejor.'
         +(rep?' '+rep+(rep===1?' tiene':' tienen')+' tandas vacías al final (puede venir de un fallo antiguo) y se puede'+(rep===1?'':'n')+' dar por completa'+(rep===1?'':'s')+' al revisarla'+(rep===1?'':'s')+'.':'')
         +'</p><button class="mini" data-act="hrev" data-mod="'+md.id+'">Revisar '+(n===1?'la tirada':'las tiradas')+'</button></div>';
     } else if(otras.length){
-      h+='<div class="card"><div class="chead"><h2>'+descMod(md.id)+'</h2><span>otros arqueros</span></div>'
+      sm+='<div class="card"><div class="chead"><h2>'+descMod(md.id)+'</h2><span>otros arqueros</span></div>'
         +'<p class="nota">'+esc(nombreArq(arqPorId(sel)))+' no tiene tiradas en esta diana, pero otros arqueros sí. Elige «Todos los arqueros» arriba para verlas.</p></div>';
     }
   });
@@ -1591,9 +1577,10 @@ function pantallaMejores(){
         +'<div class="l1"><b>'+esc(sitio(si))+'</b><span class="hdcha">'+r3Total(c3)+'</span></div>'
         +'<div class="l2">'+r3Formato(c3)+noctTxt(c3)+' · '+dec(r3Media(c3))+' por flecha · '+fecha(c3.fecha)+(sel===''?' · '+esc(nombreArq(arqPorId(c3.arq))):'')+'</div></div>';
     });
-    if(f3) h+='<div class="card"><div class="chead"><h2><span class="verd">Recorrido '+r3N()+'</span></h2><span>mejor recorrido</span></div>'+f3+'</div>';
+    if(f3) cm+='<div class="card"><div class="chead"><h2><span class="verd">Recorrido '+r3N()+'</span></h2><span>mejor recorrido</span></div>'+f3+'</div>';
     R3K=antes;
   });
+  h+=cm+sm;
   if(!hay) h+='<div class="card"><p class="empty">Aún no hay tiradas completas'+(sel!==''&&arqs.length>1?' de este arquero':'')
     +'. Cuando guardes una, aquí saldrá la mejor de cada diana y de cada sitio.</p></div>';
   return h;
@@ -5595,85 +5582,8 @@ function fichasMat(){
     +'<datalist id="sugmat">'+SUGMAT.map(function(x){ return '<option value="'+x+'">'; }).join('')+'</datalist>';
 }
 function pantallaTecnicas(){ return fichasTec()+'<div style="height:14px"></div>'+fichasMat(); }
-/* ---- Fortalecimiento cuerpo superior: ejercicios con goma o con pesas, con dibujos y cronómetro ---- */
-var TIT_EXTRA={fortalece:'Fortalecimiento cuerpo superior'};
-var FT={modo:'goma',seg:0,id:null,fin:0,quien:''};
-function ftStop(){ if(FT.id){ clearInterval(FT.id); FT.id=null; } }
-function ftTick(){
-  var el=document.getElementById('ftcr');
-  if(!el){ ftStop(); return; }
-  var rest=Math.ceil((FT.fin-Date.now())/1000);
-  if(rest<=0){ ftStop(); pitido(3,880,0.25); toast('¡Tiempo!'); var y=window.pageYOffset; render(); window.scrollTo(0,y); return; }
-  FT.seg=rest; el.textContent=rest+' s';
-}
-function fsv(i){ return '<svg viewBox="0 0 160 130" aria-hidden="true">'+i+'</svg>'; }
-var FSUELO='<line class="fs" x1="8" y1="118" x2="152" y2="118"/>';
-function fAr(x1,y1,x2,y2,dbl){ return '<line class="fa" x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'" marker-end="url(#fort-ar)"'+(dbl?' marker-start="url(#fort-ar)"':'')+'/>'; }
-function fHd(x,y,r){ return '<circle class="fh" cx="'+x+'" cy="'+y+'" r="'+(r||9)+'"/>'; }
-function fLn(x1,y1,x2,y2,c){ return '<line class="'+(c||'fg')+'" x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'"/>'; }
-function fPl(p,c){ return '<polyline class="'+(c||'fg')+'" points="'+p+'"/>'; }
-function fDb(x,y){ return '<rect class="fd" x="'+(x-8)+'" y="'+(y-8)+'" width="5" height="16" rx="1"/><rect class="fd" x="'+(x+3)+'" y="'+(y-8)+'" width="5" height="16" rx="1"/>'+fLn(x-3,y,x+3,y); }
-function fDe(x,y){ return fHd(x,y-2,9)+fLn(x,y+7,x,y+50)+fLn(x,y+50,x-10,y+88)+fLn(x,y+50,x+12,y+88); }
-var FDIB={
- g1:function(){ return fsv(FSUELO+fDe(70,30)+fLn(70,46,118,46)+fPl('70,46 48,46 64,38')+fLn(118,46,64,38,'fb')+fAr(44,62,22,62)); },
- p1:function(){ return fsv(FSUELO+'<rect x="86" y="86" width="52" height="8" rx="2" fill="#4A5765"/>'+fLn(92,94,92,118,'fs')+fLn(132,94,132,118,'fs')
-   +fHd(104,44,8)+fLn(54,74,96,54)+fLn(54,74,48,116)+fLn(54,74,64,116)+fLn(96,54,100,86)+fPl('92,57 74,70 78,84')+fDb(78,88)+fAr(24,96,24,70)); },
- g2:function(){ return fsv(FSUELO+fHd(55,30)+fLn(55,39,55,82)+fPl('55,82 88,82 88,116')+fPl('55,50 42,62 62,68')+fLn(62,68,132,68,'fb')
-   +'<rect x="132" y="50" width="8" height="40" rx="2" fill="#4A5765"/>'+fAr(38,46,18,46)); },
- p2:function(){ return fsv(FSUELO+fHd(106,46,8)+fLn(56,76,98,56)+fLn(56,76,50,116)+fLn(56,76,68,116)+fPl('96,58 84,72 94,86')+fDb(94,90)+fAr(128,98,128,72)); },
- g3:function(){ return fsv(FSUELO+fLn(36,68,148,68,'fb')+'<rect x="146" y="56" width="8" height="26" rx="2" fill="#4A5765"/>'
-   +fHd(80,26)+fLn(80,35,80,80)+fLn(80,80,68,116)+fLn(80,80,92,116)+fLn(80,45,108,45)+fPl('80,45 64,68 36,68')
-   +'<path class="fa" d="M88 56 Q64 48 42 56" marker-end="url(#fort-ar)"/>'); },
- p3:function(){ return fsv('<line class="fs" x1="8" y1="108" x2="152" y2="108"/>'+fHd(26,94,8)+fLn(36,98,100,98)+fLn(100,98,140,102)+fLn(44,94,64,88)+fLn(64,88,64,50)+fLn(64,88,90,88,'fs')+fDb(64,46)
-   +'<path class="fa" d="M88 82 Q84 62 70 54" marker-end="url(#fort-ar)"/>'); },
- g4:function(){ return fsv(FSUELO+fDe(60,30).replace('y2="118"','y2="118"')+fLn(60,48,112,48)+fLn(60,48,100,82,'fs')+fLn(66,116,112,48,'fb')+'<circle cx="112" cy="48" r="4" fill="#E8833A"/>'+fAr(134,84,134,58)); },
- p4:function(){ return fsv(FSUELO+fDe(60,30)+fLn(60,48,112,48)+fLn(60,48,100,82,'fs')+fDb(116,48)+fAr(138,84,138,60)); },
- g5:function(){ return fsv(FSUELO+fHd(80,24)+fLn(80,33,80,80)+fLn(80,80,68,116)+fLn(80,80,92,116)+fLn(80,46,46,46)+fLn(80,46,114,46)
-   +'<path class="fb" d="M46 46 L46 56 L114 56 L114 46"/>'+fAr(40,32,20,32)+fAr(120,32,140,32)); },
- p5:function(){ return fsv(FSUELO+fHd(80,34)+fLn(80,43,80,74)+fLn(80,74,68,116)+fLn(80,74,92,116)+fLn(80,52,36,56)+fLn(80,52,124,56)+fLn(80,52,64,92,'fs')+fLn(80,52,96,92,'fs')
-   +fDb(30,58)+fDb(130,58)+fAr(14,96,14,70)+fAr(146,96,146,70)); },
- g6:function(){ return fsv(fLn(20,82,84,82)+'<circle cx="98" cy="82" r="14" fill="#E8833A"/>'+fAr(98,50,98,64)+fAr(98,114,98,100)); },
- p6:function(){ return fsv('<rect x="10" y="92" width="86" height="10" rx="2" fill="#4A5765"/>'+fLn(20,86,100,86)+fLn(100,86,112,80)+fDb(118,78)+fAr(142,98,142,62,true)); },
- s7:function(){ return fsv('<line class="fs" x1="8" y1="104" x2="152" y2="104"/>'+fHd(30,66,9)+fLn(40,74,128,96)+fPl('46,76 46,100 66,100')+fLn(128,96,130,103)+fAr(86,64,86,50)); },
- s8:function(){ return fsv(FSUELO+'<line class="fs" x1="136" y1="12" x2="136" y2="118" style="stroke-width:4"/>'+fHd(102,40,8)+fLn(42,116,96,52)+fPl('96,52 116,66 134,58')+fAr(110,92,128,92,true)); }
-};
-var FEJ=[
- {g:{n:'Tracción con goma',r:'3 × 6 · aguanta 10 s',x:'De pie, sujeta la goma con las dos manos como si abrieras el arco. Tira hacia la barbilla con el codo atrás y aguanta.',s:10,d:'g1'},
-  p:{n:'Remo a una mano con mancuerna',r:'3 × 10 por lado · 2-4 kg',x:'Una mano apoyada en un banco y la espalda recta. Sube la mancuerna hacia la cadera con el codo pegado al cuerpo.',s:0,d:'p1'}},
- {g:{n:'Remo con goma',r:'3 × 10-12',x:'Sentado, con la goma sujeta delante a la altura del pecho. Tira llevando los codos atrás y junta los omóplatos.',s:0,d:'g2'},
-  p:{n:'Remo inclinado con dos mancuernas',r:'3 × 10-12 · 1-3 kg',x:'Inclínate con la espalda recta. Sube las dos mancuernas hacia las costillas juntando los omóplatos.',s:0,d:'p2'}},
- {g:{n:'Rotación externa con goma',r:'3 × 12 por brazo',x:'Codo pegado al cuerpo y doblado a 90°. Gira el antebrazo hacia fuera sin mover el codo.',s:0,d:'g3'},
-  p:{n:'Rotación externa tumbado',r:'3 × 12 por brazo · 1-2 kg',x:'Tumbado de lado, codo pegado al cuerpo y a 90°. Sube el antebrazo con la mancuerna sin separar el codo.',s:0,d:'p3'}},
- {g:{n:'Elevación frontal con goma',r:'3 × aguantar 15 s',x:'Pisa la goma con un pie. Sube el brazo estirado hasta la altura del hombro y aguanta.',s:15,d:'g4'},
-  p:{n:'Elevación frontal con mancuerna',r:'3 × aguantar 15 s · 1-3 kg',x:'Brazo estirado al frente hasta la altura del hombro. Aguanta arriba sin balancear el cuerpo.',s:15,d:'p4'}},
- {g:{n:'Separar la goma',r:'3 × 12',x:'Brazos estirados delante a la altura del hombro. Separa las manos abriendo la goma hasta el pecho.',s:0,d:'g5'},
-  p:{n:'Elevación posterior (pájaro)',r:'3 × 12 · 1-2 kg',x:'Inclinado hacia delante, sube los brazos a los lados hasta la altura de los hombros. Baja despacio.',s:0,d:'p5'}},
- {g:{n:'Apretar una pelota blanda',r:'3 × 15 apretones',x:'Aprieta la pelota y suéltala despacio. Trabaja el antebrazo y el agarre.',s:0,d:'g6'},
-  p:{n:'Flexión de muñeca con mancuerna',r:'3 × 12 · 1-2 kg',x:'Antebrazo apoyado en un banco, palma arriba. Sube y baja la muñeca despacio.',s:0,d:'p6'}},
- {g:{n:'Plancha',r:'3 × 20-40 s · sin peso',x:'Apoyado en antebrazos y puntas de los pies, con el cuerpo recto. Aprieta abdomen y glúteos.',s:30,d:'s7'}},
- {g:{n:'Flexión en la pared',r:'3 × 10 · sin peso',x:'Manos en la pared a la altura de los hombros. Baja el pecho despacio hacia la pared y empuja para volver.',s:0,d:'s8'}}
-];
-function pantallaFort(){
-  var m=FT.modo, h='<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><marker id="fort-ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M1 1L9 5L1 9z" fill="#6FC38C"/></marker></defs></svg>';
-  h+='<div class="seg" style="margin:0 0 12px"><button data-act="fmodo" data-v="goma" data-on="'+(m==='goma'?1:0)+'">Con goma</button>'
-    +'<button data-act="fmodo" data-v="pesas" data-on="'+(m==='pesas'?1:0)+'">Con pesas</button></div>';
-  h+='<div class="card"><p class="nota" style="margin:0">Para que el brazo del arco no tiemble: fortalece espalda, hombros y tronco. Hazlos 2 o 3 veces por semana, con un día de descanso. Calienta 5 minutos antes y empieza con '
-    +(m==='pesas'?'1 kg':'goma suave')+'. Si notas dolor en el hombro, para.</p></div>';
-  FEJ.forEach(function(par,i){
-    var e=par[m==='pesas'&&par.p?'p':'g'], key=m+i;
-    h+='<div class="card fort"><div class="fortd">'+FDIB[e.d]()+'<div class="ftx"><b>'+esc(e.n)+'</b><span>'+esc(e.r)+'</span></div></div>'
-      +'<p class="nota fxp">'+esc(e.x)+'</p>';
-    if(e.s){
-      if(FT.id&&FT.quien===key) h+='<button class="act act2" data-act="ftim" data-s="0" data-n="'+key+'">■ Parar · <span id="ftcr">'+FT.seg+' s</span></button>';
-      else h+='<button class="act" data-act="ftim" data-s="'+e.s+'" data-n="'+key+'">▶ Aguantar '+e.s+' s</button>';
-    }
-    h+='</div>';
-  });
-  return h;
-}
-
 function renderCampo(){
-  if(['inicio','recorrido','puesto','mapa','clasif','progreso','histcampo','ligas','distancia','arqueros','objetivos','sitios','gimnasia','fortalece','tecnicas','material','pendientes','copia'].indexOf(C.tab)<0)
+  if(['inicio','recorrido','puesto','mapa','clasif','progreso','histcampo','ligas','distancia','arqueros','objetivos','sitios','gimnasia','tecnicas','material','pendientes','copia'].indexOf(C.tab)<0)
     C.tab='inicio';
   MD.vista=(C.tab==='distancia'); escuchaSensor(MD.vista);
   if(C.tab==='mapa') geoOn(); else if(!GEO.guardando) geoOff();
@@ -5697,7 +5607,6 @@ function renderCampo(){
   else if(C.tab==='objetivos'){ h+=pantallaObjetivos(); }
   else if(C.tab==='sitios'){ h+=pantallaSitios(); }
   else if(C.tab==='gimnasia'){ h+=pantallaGim(); }
-  else if(C.tab==='fortalece'){ h+=pantallaFort(); }
   else if(C.tab==='tecnicas'){ h+=fichasTec(); }
   else if(C.tab==='material'){ h+=pantallaMateriales()+'<div style="height:14px"></div>'+fichasMat(); }
   else if(C.tab==='pendientes'){ h+=pantallaPendientes(); }
@@ -5774,7 +5683,7 @@ function hubGrupo(g,acto){
   return menuInicio(GRUPOS[g].map(function(id){ var s=subGrupo(id); return [id,s[0],s[1],s[2],s[3],'']; }),acto);
 }
 function navTop(t){
-  return '<div class="navtop"><button class="volver" '+volverAttr(t,'tab')+'>◀ Inicio</button><span class="ttl">'+(TITULOS[t]||TIT_EXTRA[t]||'')+'</span>'+botonNuevaLiga(t)+'</div>';
+  return '<div class="navtop"><button class="volver" '+volverAttr(t,'tab')+'>◀ Inicio</button><span class="ttl">'+(TITULOS[t]||'')+'</span>'+botonNuevaLiga(t)+'</div>';
 }
 function pantallaInicio(){
   var a=arqActual(), tot=gimItems().length, hs=gimHechas(a), okg=gimOk(a), nom=nombreArq(a);
@@ -5786,7 +5695,6 @@ function pantallaInicio(){
   var gsub=!tot?'sin ejercicios':!gimExige(a)?'no se exige a '+esc(nom):okg?'✓ completa':'✗ '+hs+' de '+tot+' hechos';
   var M=[
     ['gimnasia','🤸','Gimnasia',gsub,'#E8833A',(tot&&gimExige(a))?(okg?'bien':'mal'):''],
-    ['fortalece','💪','Fortalecimiento cuerpo superior','goma o pesas · 8 ejercicios con dibujos','#E8833A',''],
     ['tirada','🎯','Tirada','anota las flechas o solo el total','#F2C11B','',true],
     ['rec3d','🦌','Recorrido 3D',r3sub,'#F2C11B',''],
     ['rec2d','🖼️','Recorrido 2D',r2sub,'#F2C11B',''],
@@ -5806,7 +5714,7 @@ function menuInicio(M,acto){
 var TITULOSC={equipo:'Mi equipo',mas:'Más',recorrido:'Recorrido',puesto:'Puesto',clasif:'Clasificación',arqueros:'Arqueros',objetivos:'Objetivos',histcampo:'Progreso e Historial',progreso:'Progreso e Historial',ligas:'Ligas',mapa:'Mapa',distancia:'Distancia',sitios:'Sitios',
   gimnasia:'Gimnasia',tecnicas:'Técnicas y Formación',material:'Material',pendientes:'Pendientes',copia:'Copias y claves'};
 function navTopC(t){
-  return '<div class="navtop"><button class="volver" '+volverAttr(t,'ctab')+'>◀ Inicio</button><span class="ttl">'+(TITULOSC[t]||TIT_EXTRA[t]||'')+'</span>'+botonNuevaLiga(t)+'</div>';
+  return '<div class="navtop"><button class="volver" '+volverAttr(t,'ctab')+'>◀ Inicio</button><span class="ttl">'+(TITULOSC[t]||'')+'</span>'+botonNuevaLiga(t)+'</div>';
 }
 function pantallaInicioCampo(){
   var r=recActual(), abierto=!!(r&&!r.cerrado), nrec=D.recorridos.length, nlig=(D.ligas||[]).length;
@@ -5817,7 +5725,6 @@ function pantallaInicioCampo(){
   var pend=((D.pend&&D.pend.trabajos)||[]).concat((D.pend&&D.pend.compras)||[]).filter(function(x){ return x&&!x.ok; }).length;
   var M=[
     ['gimnasia','🤸','Gimnasia',gsub,'#E8833A',(n&&req.length)?(falta.length?'mal':'bien'):''],
-    ['fortalece','💪','Fortalecimiento cuerpo superior','goma o pesas · 8 ejercicios con dibujos','#E8833A',''],
     ['recorrido','🥾','Recorrido',abierto?'en marcha · puesto '+(C.idx+1)+' de '+r.puestos:'empezar un recorrido nuevo','#F2C11B','',true],
     ['puesto','🎯','Puesto',abierto?'anota los tiros del puesto '+(C.idx+1):'abre antes un recorrido','#F2C11B',''],
     ['clasif','🏆','Clasificación',nrec?'resumen y quién va ganando':'aún sin recorridos','#3D7CC9',''],
@@ -5915,11 +5822,14 @@ function progreso3D(A){
       +'<div>Mejor<b>'+dec(Math.max.apply(null,ms))+'</b></div>'
       +'<div>Media de 5<b>'+dec(u5.reduce(function(a,v){ return a+v; },0)/u5.length)+'</b></div></div>':'')+'</div>';
   h+='<div class="card"><div class="chead"><h2>Mejores marcas</h2><span>'+esc(nombreArq(A))+'</span></div>';
+  var filas3=[];
   D.sites.forEach(function(sn,i){
-    var b=r3MejorSitio(A.id,i);
-    h+='<div class="rec r3rec"><div class="lbl"><span class="verd">Recorrido '+r3N()+'</span><small>'+esc(sn)+'</small></div><div class="v">'
+    var b=r3MejorSitio(A.id,i), fh='';
+    fh+='<div class="rec r3rec"><div class="lbl"><span class="verd">Recorrido '+r3N()+'</span><small>'+esc(sn)+'</small></div><div class="v">'
       +(b?'<b>'+dec(r3Media(b))+'</b><small>'+r3Total(b)+' de '+r3Max(b)+' · '+(r3T(b)>1?r3T(b)+' tandas · ':'')+b.fp+(b.fp===1?' flecha':' flechas')+' por puesto · '+fecha(b.fecha).replace(/ /g,'\u00a0')+'</small>':'<small>Sin registro</small>')+'</div></div>';
+    filas3.push({ok:!!b,h:fh});
   });
+  h+=filas3.filter(function(f){ return f.ok; }).concat(filas3.filter(function(f){ return !f.ok; })).map(function(f){ return f.h; }).join('');
   h+='</div><div class="card"><div class="chead"><h2>Guardar</h2></div>'+dosBotones('prog')+'</div>';
   return h;
 }
@@ -6249,7 +6159,7 @@ function pantallaSitios(){
 
 function render(){
   if(VOZ.activa&&!(D.modo!=='campo'&&(U.tab==='tirada'||U.tab==='rec3d'||U.tab==='rec2d'))) vozStop();
-  if(['inicio','tirada','rec3d','rec2d','clasif','progreso','historial','ligas','arqueros','objetivos','sitios','gimnasia','fortalece','tecnicas','material','pendientes','copia'].indexOf(U.tab)<0) U.tab='inicio';
+  if(['inicio','tirada','rec3d','rec2d','clasif','progreso','historial','ligas','arqueros','objetivos','sitios','gimnasia','tecnicas','material','pendientes','copia'].indexOf(U.tab)<0) U.tab='inicio';
   if(U.tab==='rec2d') R3K='2'; else if(U.tab==='rec3d') R3K='3'; else if(U.tab==='progreso') R3K=(U.pVista==='2d')?'2':'3';
   SES.pon('utab',U.tab); SES.pon('ctab',C.tab);
   if(D.modo!=='campo'){ MD.vista=false; escuchaSensor(false); cierraCamara(); C.camOn=false; geoOff(); }
@@ -6408,12 +6318,15 @@ function render(){
       +'</div>';
 
     h+='<div class="card"><div class="chead"><h2>Mejores marcas</h2><span>'+esc(nombreArq(A))+'</span></div>';
+    var filas=[];
     modsLista().forEach(function(md){ var d=md.id; D.sites.forEach(function(sn,i){
-      var b=best(A.id,d,i);
-      h+='<div class="rec"><div class="lbl"><span class="verd">'+descMod(d)+'</span><small>'+esc(sn)+'</small></div><div class="v">'
+      var b=best(A.id,d,i), fh='';
+      fh+='<div class="rec"><div class="lbl"><span class="verd">'+descMod(d)+'</span><small>'+esc(sn)+'</small></div><div class="v">'
         +(b?'<b>'+dec(media(b))+'</b><small>'+total(b)+' en '+formato(b)+' · '+fecha(b.fecha)+'</small>'
             :'<small>Sin registro</small>')+'</div></div>';
+      filas.push({ok:!!b,h:fh});
     }); });
+    h+=filas.filter(function(f){ return f.ok; }).concat(filas.filter(function(f){ return !f.ok; })).map(function(f){ return f.h; }).join('');
     h+='</div>';
 
     var hay=D.sessions.length>0;
@@ -6480,7 +6393,6 @@ function render(){
   }
 
   if(U.tab==='gimnasia'){ h+=pantallaGim(); }
-  if(U.tab==='fortalece'){ h+=pantallaFort(); }
   if(U.tab==='tecnicas'){ h+=fichasTec(); }
   if(U.tab==='material'){ h+=pantallaMateriales()+'<div style="height:14px"></div>'+fichasMat(); }
   if(U.tab==='pendientes'){ h+=pantallaPendientes(); }
@@ -6739,9 +6651,6 @@ document.getElementById('app').addEventListener('click',function(ev){
     U.arqAb=(ya===iab)?-1:iab; U.arqSec=null; render();
     if(U.arqAb===iab) arqVe('[data-arqcard="'+iab+'"]'); }
   else if(a==='fsec'){ TF.sec=(b.dataset.v==='apun')?'apun':'form'; render(); }
-  else if(a==='fmodo'){ ftStop(); FT.modo=(b.dataset.v==='pesas')?'pesas':'goma'; render(); }
-  else if(a==='ftim'){ ftStop(); var fs0=Number(b.dataset.s)||0; if(fs0>0){ FT.fin=Date.now()+fs0*1000; FT.seg=fs0; FT.quien=b.dataset.n; FT.id=setInterval(ftTick,250); pitido(1,660,0.12); }
-    var fy0=window.pageYOffset; render(); window.scrollTo(0,fy0); }
   else if(a==='farea'){ var fa=Number(b.dataset.a); TF.area=(TF.area===fa)?0:fa; TF.ej=0; render(); if(TF.area) arqVe('[data-fa="'+fa+'"]'); }
   else if(a==='fej'){ var fn=Number(b.dataset.n); TF.ej=(TF.ej===fn)?0:fn; render(); if(TF.ej) arqVe('[data-fe="'+fn+'"]'); }
   else if(a==='fvisto'){ var fk='e'+Number(b.dataset.n); if(!D.formVistas) D.formVistas={};
