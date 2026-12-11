@@ -1,6 +1,6 @@
 /* Copia local de la app. La página se pide siempre a la red primero, para que
    las actualizaciones lleguen solas; si no hay conexión, se sirve la copia. */
-var C='arquero-v124';
+var C='arquero-v127';
 var FILES=['./','./index.html','./manifest.json','./icon-192.png','./icon-512.png','./icon-maskable.png'];
 
 self.addEventListener('install',function(e){
@@ -21,7 +21,7 @@ self.addEventListener('fetch',function(e){
      si no, se quedaría para siempre con la primera respuesta. */
   if(url.origin!==self.location.origin) return;
   var esPagina = e.request.mode==='navigate'
-    || /\/(index\.html)?$/.test(url.pathname);
+    || /\/(index\.html)?$/.test(url.pathname) || /calendario\.json$/.test(url.pathname);
   if(esPagina){
     e.respondWith(
       fetch(e.request).then(function(r){

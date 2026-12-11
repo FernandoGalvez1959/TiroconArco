@@ -1,0 +1,214 @@
+{
+ "ver": "2026-11-29",
+ "titulo": "Calendario FTACYL 2026-2027",
+ "eventos": [
+  [
+   "r1",
+   "2026-10-10",
+   "2026-10-11",
+   "raus",
+   "1ª Tirada de RAUS",
+   "",
+   ""
+  ],
+  [
+   "r2",
+   "2026-10-24",
+   "2026-10-25",
+   "raus",
+   "2ª Tirada de RAUS",
+   "",
+   ""
+  ],
+  [
+   "r3",
+   "2026-11-07",
+   "2026-11-08",
+   "raus",
+   "3ª Tirada de RAUS",
+   "Fed. de Renedo (Valladolid)",
+   ""
+  ],
+  [
+   "3d1",
+   "2026-11-14",
+   "2026-11-15",
+   "3d",
+   "1ª Jornada Liga Rec. de 3D",
+   "Navaluenga (Ávila)",
+   "A. Navaluenga"
+  ],
+  [
+   "s1",
+   "2026-11-21",
+   "2026-11-22",
+   "sala",
+   "1ª Jornada Liga de Edades, Cadetes y Junior",
+   "Valladolid",
+   "FTACYL"
+  ],
+  [
+   "r4",
+   "2026-11-21",
+   "2026-11-22",
+   "raus",
+   "4ª Tirada de RAUS",
+   "Campus Fuente La Mora (Valladolid)",
+   ""
+  ],
+  [
+   "r5a",
+   "2026-12-12",
+   "2026-12-13",
+   "raus",
+   "5ª Tirada de RAUS (1er fin de semana)",
+   "",
+   ""
+  ],
+  [
+   "r5b",
+   "2026-12-19",
+   "2026-12-20",
+   "raus",
+   "5ª Tirada de RAUS (2º fin de semana)",
+   "",
+   ""
+  ],
+  [
+   "ind",
+   "2027-01-09",
+   "2027-01-10",
+   "3d",
+   "Campeonato Indoor",
+   "Benavente",
+   "Arqueros de Benavente"
+  ],
+  [
+   "sa1",
+   "2027-01-16",
+   "2027-01-17",
+   "sala",
+   "Campeonato Absoluto y Veteranos de Sala",
+   "Mojados (Valladolid)",
+   "Arqueros del Rey"
+  ],
+  [
+   "sa2",
+   "2027-01-16",
+   "2027-01-17",
+   "sala",
+   "Campeonato Arco Tradicional y Veteranos de Sala",
+   "Mojados (Valladolid)",
+   "Arqueros del Rey"
+  ],
+  [
+   "3d2",
+   "2027-02-13",
+   "2027-02-14",
+   "3d",
+   "2ª Jornada Liga Rec. de 3D",
+   "Lugar por determinar",
+   "Arqueros del Rey"
+  ],
+  [
+   "3d3",
+   "2027-03-13",
+   "2027-03-14",
+   "3d",
+   "3ª Jornada Liga Rec. de 3D",
+   "Aranda de Duero (Burgos)",
+   "Mosqueteros Aranda"
+  ],
+  [
+   "3d4",
+   "2027-04-17",
+   "2027-04-18",
+   "3d",
+   "4ª Jornada Liga Rec. de 3D",
+   "Soria",
+   "Alto Real Soria"
+  ],
+  [
+   "c3d",
+   "2027-05-08",
+   "2027-05-09",
+   "3d",
+   "Campeonato de Castilla y León de Rec. de 3D",
+   "",
+   ""
+  ],
+  [
+   "al3",
+   "2027-05-15",
+   "2027-05-16",
+   "aire",
+   "3ª Jornada Liga de Edades, Cadetes y Junior",
+   "Valladolid",
+   "FTACYL"
+  ],
+  [
+   "cam",
+   "2027-05-29",
+   "2027-05-30",
+   "campo",
+   "Campeonato de Campo",
+   "Ávila",
+   "A. del Rey"
+  ],
+  [
+   "al1",
+   "2027-07-03",
+   "2027-07-04",
+   "aire",
+   "Campeonato Arco Tradicional y Veteranos de Aire Libre",
+   "Valladolid",
+   "FTACYL"
+  ],
+  [
+   "al2",
+   "2027-07-03",
+   "2027-07-04",
+   "aire",
+   "Campeonato Absoluto y Veteranos de Aire Libre",
+   "Valladolid",
+   "FTACYL"
+  ]
+ ],
+ "sinfecha": [
+  [
+   "n1",
+   "sala",
+   "2ª Jornada Liga de Edades, Cadetes y Junior"
+  ],
+  [
+   "n2",
+   "sala",
+   "Campeonato de Cadetes de Sala"
+  ],
+  [
+   "n3",
+   "sala",
+   "Campeonato de Edades de Sala"
+  ],
+  [
+   "n4",
+   "aire",
+   "4ª Jornada Liga de Edades, Cadetes y Junior"
+  ],
+  [
+   "n5",
+   "aire",
+   "Campeonato de Cadetes de Aire Libre"
+  ],
+  [
+   "n6",
+   "aire",
+   "Campeonato de Edades de Aire Libre"
+  ],
+  [
+   "n7",
+   "aire",
+   "Aguilarco (Aguilar de Campoo) · solicitado"
+  ]
+ ]
+}

@@ -324,6 +324,37 @@ table.grid tr td:last-child{border-radius:0 6px 6px 0;}
 .field label{font-size:14px;color:var(--dim);width:84px;flex:none;}
 .eqblue .field label{color:#5AA2F0;font-weight:700;}
 .eqoff{opacity:.45;pointer-events:none;}
+.cal .calbar{display:flex;align-items:center;gap:6px;margin:4px 0 8px;flex-wrap:wrap;}
+.cal .calbar b{flex:1;text-align:center;font-size:15px;min-width:110px;}
+.topbtns{display:flex;gap:6px;margin-left:auto;flex:none;}
+.cal .calseg{display:flex;flex:1 0 100%;}
+.cal .calseg button{flex:1;}
+.cal .calh{margin:0 0 6px;display:flex;justify-content:space-between;align-items:baseline;gap:8px;}
+.cal .calh b{font-size:15px;}
+.cal .calh span{font-size:11px;color:var(--dim);}
+.cal .calseg button{padding:6px 10px;font-size:12px;}
+.calfil{display:flex;flex-wrap:wrap;gap:5px;margin:0 0 8px;}
+.calfil button{background:var(--panel);color:var(--txt);border-radius:14px;padding:4px 9px;font-size:11px;box-shadow:inset 0 0 0 1px var(--line);display:inline-flex;align-items:center;gap:5px;}
+.calfil button[data-on="0"]{opacity:.4;text-decoration:line-through;}
+.calfil i,.calsf i{width:9px;height:9px;border-radius:50%;display:inline-block;flex:none;}
+.calgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;}
+.calw{text-align:center;font-size:11px;color:var(--dim);padding:2px 0;}
+.calc{background:var(--panel);border-radius:6px;min-height:58px;padding:2px 1px;display:flex;flex-direction:column;align-items:stretch;gap:2px;color:var(--txt);box-shadow:inset 0 0 0 1px var(--line);overflow:hidden;text-align:left;}
+.calc .n{font-size:11px;text-align:center;font-weight:600;}
+.calc.fuera{opacity:.4;}
+.calc.hoy .n{background:#3D7CC9;color:#fff;border-radius:10px;width:20px;margin:0 auto;}
+.calc.sel{box-shadow:inset 0 0 0 2px #F2C11B;}
+.calc .chip{display:block;font-size:8.5px;line-height:1.35;color:#fff;border-radius:3px;padding:0 2px;white-space:nowrap;overflow:hidden;text-overflow:clip;}
+.calc .mas{font-size:9px;color:var(--dim);text-align:center;}
+.calt{margin:12px 0 6px;font-size:13px;color:var(--dim);font-weight:600;}
+.calev{text-align:left;border-left:4px solid #888;background:var(--panel);border-radius:6px;padding:7px 9px;margin:0 0 6px;}
+.calev .cel1{display:flex;gap:6px;align-items:flex-start;justify-content:space-between;font-size:13px;}
+.calev .ctipo{color:#fff;font-size:10px;border-radius:9px;padding:1px 7px;flex:none;}
+.calev .cel2{font-size:12px;color:var(--dim);margin-top:2px;}
+.calev .cel3{display:flex;gap:6px;margin-top:6px;}
+.calsf{list-style:none;margin:0;padding:0;font-size:12px;color:var(--dim);}
+.calsf li{display:flex;align-items:center;gap:7px;padding:2px 0;}
+.calform input{width:100%;}
 .animal .dib{width:100px;height:70px;border-radius:9px;background:#26303c;flex:none;cursor:pointer;overflow:hidden;}
 .animal .dib svg{width:100%;height:100%;display:block;}
 .dibgrid{display:grid;grid-template-columns:repeat(4,1fr);max-height:340px;overflow-y:auto;gap:6px;margin:0 0 8px;}
@@ -1406,7 +1437,7 @@ var STORE='arqueria:datos:v1';
 var WV=/;\s*wv\)/.test(navigator.userAgent||'');
 
 /* ---- ¿conserva este móvil lo que la app guarda? ---- */
-var APP_VER=124;   /* debe coincidir con el número de arquero-vNN en sw.js */
+var APP_VER=127;   /* debe coincidir con el número de arquero-vNN en sw.js */
 var ALM={ok:true,causa:'',persist:null,primera:0,aperturas:0,previa:0};
 var LIMITE_ALM=5242880;   /* caracteres que admite el navegador por página, más o menos */
 function pruebaAlmacen(){
@@ -4445,6 +4476,140 @@ function resumenArqJPG(r,a,cb){
   try{ cb(L.cv.toDataURL('image/jpeg',0.92),{w:CW,h:CH}); }catch(e){ toast('No se pudo generar la imagen.'); }
 }
 
+/* ================= CALENDARIO FTACYL (pantalla inicial) =================
+   Datos copiados del PDF oficial «Calendario 2026-2027» de la FTACYL (ftacyl.es), versión de noviembre de 2026.
+   Las fechas pueden cambiar: confírmalas siempre en ftacyl.es. Puedes añadir tus propias citas. */
+var CAL_TIPOS={sala:['Sala','#3D7CC9'],'3d':['3D','#4FB36B'],campo:['Campo','#E08A3A'],aire:['Aire libre','#D9534F'],raus:['RAUS','#A98BE0'],propio:['Mis citas','#F2C11B']};
+var CAL_FTA=[
+ ['r1','2026-10-10','2026-10-11','raus','1ª Tirada de RAUS','',''],
+ ['r2','2026-10-24','2026-10-25','raus','2ª Tirada de RAUS','',''],
+ ['r3','2026-11-07','2026-11-08','raus','3ª Tirada de RAUS','Fed. de Renedo (Valladolid)',''],
+ ['3d1','2026-11-14','2026-11-15','3d','1ª Jornada Liga Rec. de 3D','Navaluenga (Ávila)','A. Navaluenga'],
+ ['s1','2026-11-21','2026-11-22','sala','1ª Jornada Liga de Edades, Cadetes y Junior','Valladolid','FTACYL'],
+ ['r4','2026-11-21','2026-11-22','raus','4ª Tirada de RAUS','Campus Fuente La Mora (Valladolid)',''],
+ ['r5a','2026-12-12','2026-12-13','raus','5ª Tirada de RAUS (1er fin de semana)','',''],
+ ['r5b','2026-12-19','2026-12-20','raus','5ª Tirada de RAUS (2º fin de semana)','',''],
+ ['ind','2027-01-09','2027-01-10','3d','Campeonato Indoor','Benavente','Arqueros de Benavente'],
+ ['sa1','2027-01-16','2027-01-17','sala','Campeonato Absoluto y Veteranos de Sala','Mojados (Valladolid)','Arqueros del Rey'],
+ ['sa2','2027-01-16','2027-01-17','sala','Campeonato Arco Tradicional y Veteranos de Sala','Mojados (Valladolid)','Arqueros del Rey'],
+ ['3d2','2027-02-13','2027-02-14','3d','2ª Jornada Liga Rec. de 3D','Lugar por determinar','Arqueros del Rey'],
+ ['3d3','2027-03-13','2027-03-14','3d','3ª Jornada Liga Rec. de 3D','Aranda de Duero (Burgos)','Mosqueteros Aranda'],
+ ['3d4','2027-04-17','2027-04-18','3d','4ª Jornada Liga Rec. de 3D','Soria','Alto Real Soria'],
+ ['c3d','2027-05-08','2027-05-09','3d','Campeonato de Castilla y León de Rec. de 3D','',''],
+ ['al3','2027-05-15','2027-05-16','aire','3ª Jornada Liga de Edades, Cadetes y Junior','Valladolid','FTACYL'],
+ ['cam','2027-05-29','2027-05-30','campo','Campeonato de Campo','Ávila','A. del Rey'],
+ ['al1','2027-07-03','2027-07-04','aire','Campeonato Arco Tradicional y Veteranos de Aire Libre','Valladolid','FTACYL'],
+ ['al2','2027-07-03','2027-07-04','aire','Campeonato Absoluto y Veteranos de Aire Libre','Valladolid','FTACYL']
+];
+var CAL_SINFECHA=[
+ ['n1','sala','2ª Jornada Liga de Edades, Cadetes y Junior'],['n2','sala','Campeonato de Cadetes de Sala'],['n3','sala','Campeonato de Edades de Sala'],
+ ['n4','aire','4ª Jornada Liga de Edades, Cadetes y Junior'],['n5','aire','Campeonato de Cadetes de Aire Libre'],['n6','aire','Campeonato de Edades de Aire Libre'],
+ ['n7','aire','Aguilarco (Aguilar de Campoo) · solicitado']
+];
+var CAL_VER0='2026-11-29';
+var CAL_LS='arqueria:cal:v1';
+function calDatos(){
+  var base={ver:CAL_VER0,titulo:'Calendario FTACYL 2026-2027',eventos:CAL_FTA,sinfecha:CAL_SINFECHA};
+  try{ var g=JSON.parse(localStorage.getItem(CAL_LS)||'null');
+    if(g&&g.ver&&g.ver>=CAL_VER0&&g.eventos&&g.eventos.length&&g.sinfecha) return g; }catch(e){}
+  return base;
+}
+function calFechaTxt(v){ var p=String(v).split('-'); if(p.length<3) return v; return Number(p[2])+' '+CAL_MES[Number(p[1])-1].toLowerCase()+' '+p[0]; }
+var calEstado='';
+function calActualiza(manual){
+  if(!window.fetch){ if(manual){ calEstado='Tu navegador no permite actualizar.'; render(); } return; }
+  if(manual){ calEstado='Buscando novedades…'; render(); }
+  fetch('calendario.json?x='+Date.now(),{cache:'no-store'}).then(function(r){
+    if(!r.ok) throw new Error('http'+r.status); return r.json();
+  }).then(function(j){
+    if(!j||!j.ver||!j.eventos||!j.eventos.length||!j.sinfecha) throw new Error('formato');
+    var ok=j.eventos.every(function(e){ return e.length>=7&&/^\d{4}-\d\d-\d\d$/.test(e[1])&&/^\d{4}-\d\d-\d\d$/.test(e[2])&&CAL_TIPOS[e[3]]; });
+    if(!ok) throw new Error('formato');
+    var act=calDatos();
+    if(j.ver>act.ver){
+      try{ localStorage.setItem(CAL_LS,JSON.stringify(j)); }catch(e){}
+      calEstado='✔ Calendario actualizado ('+calFechaTxt(j.ver)+').'; if(manual) toast('Calendario actualizado'); render();
+    } else if(manual){ calEstado='✔ Ya tienes el calendario más reciente ('+calFechaTxt(act.ver)+').'; render(); }
+  }).catch(function(){
+    if(manual){ calEstado='No se pudo actualizar. Comprueba la conexión e inténtalo de nuevo.'; render(); }
+  });
+}
+var CAL={m:null,sel:null,v:'mes',oc:{},form:false};
+var CAL_MES=['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+var CAL_DS=['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
+function calD(){ if(!D.cal) D.cal={voy:{},propios:[]}; if(!D.cal.voy) D.cal.voy={}; if(!D.cal.propios) D.cal.propios=[]; return D.cal; }
+function cp2(n){ return (n<10?'0':'')+n; }
+function calIso(d){ return d.getFullYear()+'-'+cp2(d.getMonth()+1)+'-'+cp2(d.getDate()); }
+function calFecha(iso){ var p=iso.split('-'); return new Date(Number(p[0]),Number(p[1])-1,Number(p[2])); }
+function calEventos(){
+  var c=calD(), l=calDatos().eventos.map(function(e){ return {id:e[0],f1:e[1],f2:e[2],t:e[3],n:e[4],l:e[5],o:e[6],mio:false}; });
+  c.propios.forEach(function(e){ l.push({id:e.id,f1:e.f1,f2:e.f2||e.f1,t:'propio',n:e.n,l:e.l||'',o:'',mio:true}); });
+  return l.filter(function(e){ return !CAL.oc[e.t]; });
+}
+function calRango(e){
+  var a=calFecha(e.f1), b=calFecha(e.f2);
+  var s=CAL_DS[a.getDay()].slice(0,3)+' '+a.getDate();
+  if(e.f1===e.f2) return s+' '+CAL_MES[a.getMonth()].slice(0,3).toLowerCase()+' '+a.getFullYear();
+  return s+(a.getMonth()!==b.getMonth()?' '+CAL_MES[a.getMonth()].slice(0,3).toLowerCase():'')+' – '+CAL_DS[b.getDay()].slice(0,3)+' '+b.getDate()+' '+CAL_MES[b.getMonth()].slice(0,3).toLowerCase()+' '+b.getFullYear();
+}
+function calFila(e){
+  var c=calD(), voy=!!c.voy[e.id], col=CAL_TIPOS[e.t][1];
+  return '<div class="calev" style="border-left-color:'+col+'"><div class="cel1"><b>'+(voy?'★ ':'')+esc(e.n)+'</b><span class="ctipo" style="background:'+col+'">'+esc(CAL_TIPOS[e.t][0])+'</span></div>'
+    +'<div class="cel2">'+calRango(e)+'</div>'
+    +((e.l||e.o)?'<div class="cel2">'+esc(e.l)+(e.l&&e.o?' · ':'')+esc(e.o)+'</div>':'')
+    +'<div class="cel3"><button class="mini" data-act="calvoy" data-id="'+esc(e.id)+'">'+(voy?'★ Voy':'☆ Marcar que voy')+'</button>'
+    +(e.mio?'<button class="mini" data-act="caldel" data-id="'+esc(e.id)+'">Borrar</button>':'')+'</div></div>';
+}
+function calendarioFtacyl(){
+  if(!CAL.m){ var hh=new Date(); CAL.m=new Date(hh.getFullYear(),hh.getMonth(),1); }
+  var hoy=calIso(new Date()), ev=calEventos(), c=calD(), y=CAL.m.getFullYear(), m=CAL.m.getMonth();
+  var h='<div class="card cal"><div class="calh"><b>📅 '+esc(calDatos().titulo||'Calendario FTACYL')+'</b><span>Castilla y León</span></div>';
+  h+='<div class="calbar"><button class="mini" data-act="calprev" aria-label="Mes anterior">‹</button><b>'+CAL_MES[m]+' '+y+'</b>'
+    +'<button class="mini" data-act="calnext" aria-label="Mes siguiente">›</button><button class="mini" data-act="calhoy">Hoy</button>'
+    +'<span class="seg calseg"><button data-act="calvista" data-v="mes" data-on="'+(CAL.v==='mes'?1:0)+'">Mes</button><button data-act="calvista" data-v="agenda" data-on="'+(CAL.v==='agenda'?1:0)+'">Agenda</button></span></div>';
+  h+='<div class="calfil">'+Object.keys(CAL_TIPOS).map(function(t){
+    return '<button data-act="calfil" data-t="'+t+'" data-on="'+(CAL.oc[t]?0:1)+'"><i style="background:'+CAL_TIPOS[t][1]+'"></i>'+CAL_TIPOS[t][0]+'</button>'; }).join('')+'</div>';
+  if(CAL.v==='mes'){
+    var primero=new Date(y,m,1), off=(primero.getDay()+6)%7, dias=new Date(y,m+1,0).getDate(), filas=Math.ceil((off+dias)/7);
+    h+='<div class="calgrid">'+['L','M','X','J','V','S','D'].map(function(d){ return '<div class="calw">'+d+'</div>'; }).join('');
+    for(var i=0;i<filas*7;i++){
+      var d=new Date(y,m,1-off+i), iso=calIso(d), fuera=d.getMonth()!==m;
+      var dd=ev.filter(function(e){ return e.f1<=iso&&iso<=e.f2; });
+      h+='<button class="calc'+(fuera?' fuera':'')+(iso===hoy?' hoy':'')+(iso===CAL.sel?' sel':'')+'" data-act="caldia" data-d="'+iso+'"><span class="n">'+d.getDate()+'</span>'
+        +dd.slice(0,2).map(function(e){ return '<span class="chip" style="background:'+CAL_TIPOS[e.t][1]+'">'+(c.voy[e.id]?'★':'')+esc(e.n.replace(/^(\d)ª Jornada /,'J$1 ').replace(/^(\d)ª Tirada de /,'$1ª ').replace(/Campeonato( de)? ?/,'Cto. ').slice(0,10))+'</span>'; }).join('')
+        +(dd.length>2?'<span class="mas">+'+(dd.length-2)+'</span>':'')+'</button>';
+    }
+    h+='</div>';
+    if(CAL.sel){
+      var f=calFecha(CAL.sel), de=ev.filter(function(e){ return e.f1<=CAL.sel&&CAL.sel<=e.f2; });
+      h+='<h3 class="calt">'+CAL_DS[f.getDay()].charAt(0).toUpperCase()+CAL_DS[f.getDay()].slice(1)+' '+f.getDate()+' de '+CAL_MES[f.getMonth()].toLowerCase()+'</h3>'
+        +(de.length?de.map(calFila).join(''):'<p class="empty">Nada este día.</p>');
+    } else {
+      var ini=calIso(new Date(y,m,1)), fin=calIso(new Date(y,m+1,0)), dm=ev.filter(function(e){ return e.f1<=fin&&e.f2>=ini; }).sort(function(a,b){ return a.f1<b.f1?-1:a.f1>b.f1?1:0; });
+      h+='<h3 class="calt">Este mes</h3>'+(dm.length?dm.map(calFila).join(''):'<p class="empty">No hay pruebas este mes.</p>');
+    }
+  } else {
+    var fut=ev.filter(function(e){ return e.f2>=hoy; }).sort(function(a,b){ return a.f1<b.f1?-1:a.f1>b.f1?1:0; }), mes='';
+    if(!fut.length) h+='<p class="empty">No quedan pruebas en el calendario.</p>';
+    fut.forEach(function(e){ var f=calFecha(e.f1), mm=CAL_MES[f.getMonth()]+' '+f.getFullYear();
+      if(mm!==mes){ mes=mm; h+='<h3 class="calt">'+mm+'</h3>'; } h+=calFila(e); });
+  }
+  h+='<h3 class="calt">Pendientes de fecha</h3><ul class="calsf">'+calDatos().sinfecha.filter(function(e){ return !CAL.oc[e[1]]; }).map(function(e){
+    return '<li><i style="background:'+CAL_TIPOS[e[1]][1]+'"></i>'+esc(e[2])+'</li>'; }).join('')+'</ul>';
+  if(CAL.form){
+    h+='<div class="calform"><h3 class="calt">Nueva cita</h3>'
+      +'<div class="field"><label>Qué</label><input id="calf-n" maxlength="60" placeholder="Entrenamiento, viaje, prueba…"></div>'
+      +'<div class="field"><label>Desde</label><input id="calf-d1" type="date" value="'+(CAL.sel||hoy)+'"></div>'
+      +'<div class="field"><label>Hasta (opcional)</label><input id="calf-d2" type="date"></div>'
+      +'<div class="field"><label>Dónde</label><input id="calf-l" maxlength="60" placeholder="Lugar"></div>'
+      +'<div class="tecbar"><button class="mini" data-act="calsave">Guardar</button><button class="mini" data-act="calcancel">Cancelar</button></div></div>';
+  } else h+='<button class="act act2" data-act="caladd" style="margin-top:10px">+ Añadir una cita mía</button>';
+  h+='<p class="nota" style="margin:10px 0 0">Fuente: calendario oficial de la FTACYL 2026-2027 (ftacyl.es). Las fechas pueden cambiar: confírmalas en la web de la federación.</p>'
+    +'<div class="tecbar" style="margin-top:8px"><button class="mini" data-act="calupd">🔄 Actualizar calendario</button></div>'
+    +'<p class="nota" style="margin:6px 0 0">'+(calEstado?esc(calEstado)+' ':'')+'Datos del '+calFechaTxt(calDatos().ver)+'.</p></div>';
+  return h;
+}
+
 /* ---- selector de modalidad, dentro de la pantalla normal ---- */
 function pantallaModo(){
   return '<div class="wrap"><div class="modolin">'
@@ -4460,7 +4625,8 @@ function pantallaModo(){
     +'<button class="modobtn" data-act="modo" data-v="campo" data-on="'+(D.modo==='campo'?1:0)+'">'
     +'<b>Tiro en campo</b><span>Recorrido de figuras 3D, 12 o 24 puestos, dos flechas por puesto '
     +'con 11, 10, 8, 5 y cero. Patrulla con varios arqueros y clasificación en directo.</span></button>'
-    +'<div class="comunes">'+menuInicio(['arqueros','objetivos','prohisS','prohisC','material','tecnicas','pendientes','copia'].map(function(id){ var s=subGrupo(id); return [id,s[0],s[1],s[2],s[3],'']; }),'comun').replace('class="inicio"','class="inicio apretado"')+'</div>'
+    +'<div class="comunes">'+menuInicio(['arqueros','objetivos','prohisS','prohisC','material','tecnicas','copia'].map(function(id){ var s=subGrupo(id); return [id,s[0],s[1],s[2],s[3],'']; }),'comun').replace('class="inicio"','class="inicio apretado"')+'</div>'
+    +calendarioFtacyl()
     +'<button class="nubelin" data-act="irnube">'
     +'<span class="bolita" style="background:'+estadoNube().c+'"></span>'+esc(estadoNube().largo)+'</button>'
     +'</div></div>';
@@ -4917,7 +5083,8 @@ function cabeceraCampo(){
    +'<circle cx="50" cy="50" r="10" fill="#F2C11B"/></svg>'
    +'<span class="name">Tiro en campo</span>'
    +'<span style="margin-left:auto"></span>'+pastillaNube()
-   +'<button class="swmodo" data-act="cambiamodo" title="Pasar a tiro en sala">Sala ▸</button>'
+   +'<span class="topbtns"><button class="swmodo" data-act="cambiamodo" title="Ir a la pantalla de inicio">⌂ Inicio</button>'
+   +'<button class="swmodo" data-act="modo" data-v="sala" title="Pasar a tiro en sala">Sala ▸</button></span>'
    +(function(){ var r=recActual();
      return r?'<div class="quien"><span>'+esc(D.campos[r.campo].nombre)+' · '
        +r.patrulla.length+' arquero'+(r.patrulla.length>1?'s':'')+'</span></div>':''; })()
@@ -6173,8 +6340,9 @@ function render(){
    +'<circle cx="50" cy="50" r="10" fill="#F2C11B"/></svg>'
    +'<span class="name">Tiro con Arco</span>'
    +'<span style="margin-left:auto"></span>'+pastillaNube()
+   +'<span class="topbtns"><button class="swmodo" data-act="cambiamodo" title="Ir a la pantalla de inicio">⌂ Inicio</button>'
    +(deferredPrompt ? '<button class="inst" data-act="instalar">Instalar</button>'
-      : '<button class="swmodo" data-act="cambiamodo" title="Pasar a tiro en campo">Campo ▸</button>')
+      : '<button class="swmodo" data-act="modo" data-v="campo" title="Pasar a tiro en campo">Campo ▸</button>')+'</span>'
    +'<div class="quien">'+(A.foto?'<img class="avatar2" src="'+fotoURL(A)+'" alt="">':'')
    +'<span>'+(A.nombre?esc(A.nombre):D.arqueros.length+' arquero'+(D.arqueros.length>1?'s':''))+'</span></div>'
    +'</div>';
@@ -6683,7 +6851,22 @@ document.getElementById('app').addEventListener('click',function(ev){
   else if(a==='ponpin'){ abreLock('nuevo'); }
   else if(a==='cambiapin'){ abreLock('nuevo'); }
   else if(a==='quitapin'){ abreLock('quitar'); }
-  else if(a==='cambiamodo'){ desdeMenu=false; eligiendo=true; render(); }
+  else if(a==='cambiamodo'){ desdeMenu=false; eligiendo=true; render(); window.scrollTo(0,0); }
+  else if(a==='calprev'){ CAL.m=new Date(CAL.m.getFullYear(),CAL.m.getMonth()-1,1); CAL.sel=null; render(); }
+  else if(a==='calnext'){ CAL.m=new Date(CAL.m.getFullYear(),CAL.m.getMonth()+1,1); CAL.sel=null; render(); }
+  else if(a==='calupd'){ calActualiza(true); }
+  else if(a==='calhoy'){ var h0=new Date(); CAL.m=new Date(h0.getFullYear(),h0.getMonth(),1); CAL.sel=calIso(h0); render(); }
+  else if(a==='calvista'){ CAL.v=v; render(); }
+  else if(a==='calfil'){ var tf=b.dataset.t; if(CAL.oc[tf]) delete CAL.oc[tf]; else CAL.oc[tf]=1; render(); }
+  else if(a==='caldia'){ var dz=b.dataset.d; CAL.sel=(CAL.sel===dz)?null:dz; var fz=calFecha(dz); CAL.m=new Date(fz.getFullYear(),fz.getMonth(),1); render(); }
+  else if(a==='calvoy'){ var cv=calD(), idv=b.dataset.id; if(cv.voy[idv]) delete cv.voy[idv]; else cv.voy[idv]=1; save(); render(); }
+  else if(a==='caladd'){ CAL.form=true; render(); }
+  else if(a==='calcancel'){ CAL.form=false; render(); }
+  else if(a==='calsave'){
+    var cn=(document.getElementById('calf-n')||{}).value||'', c1=(document.getElementById('calf-d1')||{}).value||'', c2=(document.getElementById('calf-d2')||{}).value||'', cl=(document.getElementById('calf-l')||{}).value||'';
+    if(!cn.trim()||!c1){ toast('Escribe qué es y la fecha.'); }
+    else { if(c2&&c2<c1) c2=c1; calD().propios.push({id:'p'+uid(),f1:c1,f2:c2||c1,n:cn.trim(),l:cl.trim()}); CAL.form=false; var fz2=calFecha(c1); CAL.m=new Date(fz2.getFullYear(),fz2.getMonth(),1); CAL.sel=c1; save(); render(); } }
+  else if(a==='caldel'){ var c3=calD(), id3=b.dataset.id; c3.propios=c3.propios.filter(function(e){ return e.id!==id3; }); delete c3.voy[id3]; save(); render(); }
   else if(a==='comun'){ if(!D.modo) D.modo='sala';
     if(v==='prohisS'){ D.modo='sala'; v=(U.ph==='historial')?'historial':'progreso'; U.ph=v; if(v==='historial'){ U.hVista='mejores'; U.hArq=null; U.hSoloInc=false; } U.tab=v; C.tab='inicio'; save(); }
     else if(v==='prohisC'){ D.modo='campo'; v=(C.ph==='histcampo')?'histcampo':'progreso'; C.ph=v; C.tab=v; U.tab='inicio'; save(); }
@@ -7366,6 +7549,7 @@ if(reanuda){
 }
 eligiendo = !(reanuda && SES.lee('elegido') && D.modo);
 render();
+setTimeout(function(){ try{ calActualiza(false); }catch(e){} },2000);
 if(hayPin() && pideAlArrancar()) abreLock('');
 setTimeout(function(){ compruebaNube(); vivoOn(); },1200);
 if(C.recienLigada){ toast('Nube configurada con el enlace. Trayendo tus datos…'); C.recienLigada=false; }
