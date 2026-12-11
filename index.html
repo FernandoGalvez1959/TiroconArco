@@ -1437,7 +1437,7 @@ var STORE='arqueria:datos:v1';
 var WV=/;\s*wv\)/.test(navigator.userAgent||'');
 
 /* ---- ¿conserva este móvil lo que la app guarda? ---- */
-var APP_VER=127;   /* debe coincidir con el número de arquero-vNN en sw.js */
+var APP_VER=128;   /* debe coincidir con el número de arquero-vNN en sw.js */
 var ALM={ok:true,causa:'',persist:null,primera:0,aperturas:0,previa:0};
 var LIMITE_ALM=5242880;   /* caracteres que admite el navegador por página, más o menos */
 function pruebaAlmacen(){
@@ -4479,7 +4479,7 @@ function resumenArqJPG(r,a,cb){
 /* ================= CALENDARIO FTACYL (pantalla inicial) =================
    Datos copiados del PDF oficial «Calendario 2026-2027» de la FTACYL (ftacyl.es), versión de noviembre de 2026.
    Las fechas pueden cambiar: confírmalas siempre en ftacyl.es. Puedes añadir tus propias citas. */
-var CAL_TIPOS={sala:['Sala','#3D7CC9'],'3d':['3D','#4FB36B'],campo:['Campo','#E08A3A'],aire:['Aire libre','#D9534F'],raus:['RAUS','#A98BE0'],propio:['Mis citas','#F2C11B']};
+var CAL_TIPOS={sala:['Sala','#3D7CC9'],'3d':['3D','#4FB36B'],campo:['Campo','#E08A3A'],aire:['Aire libre','#D9534F'],raus:['RAUS','#A98BE0'],propio:['Mis citas','#F2C11B'],otro:['Otras','#8A94A6']};
 var CAL_FTA=[
  ['r1','2026-10-10','2026-10-11','raus','1ª Tirada de RAUS','',''],
  ['r2','2026-10-24','2026-10-25','raus','2ª Tirada de RAUS','',''],
@@ -4506,32 +4506,37 @@ var CAL_SINFECHA=[
  ['n4','aire','4ª Jornada Liga de Edades, Cadetes y Junior'],['n5','aire','Campeonato de Cadetes de Aire Libre'],['n6','aire','Campeonato de Edades de Aire Libre'],
  ['n7','aire','Aguilarco (Aguilar de Campoo) · solicitado']
 ];
-var CAL_VER0='2026-11-29';
-var CAL_LS='arqueria:cal:v1';
-function calDatos(){
-  var base={ver:CAL_VER0,titulo:'Calendario FTACYL 2026-2027',eventos:CAL_FTA,sinfecha:CAL_SINFECHA};
-  try{ var g=JSON.parse(localStorage.getItem(CAL_LS)||'null');
-    if(g&&g.ver&&g.ver>=CAL_VER0&&g.eventos&&g.eventos.length&&g.sinfecha) return g; }catch(e){}
+var CAL_K='fta';
+var CAL_DEF={
+ fta:{ver:'2026-11-29',ls:'arqueria:cal:v1',json:'calendario.json',titulo:'Calendario FTACYL 2026-2027',sub:'Castilla y León',fuente:'calendario oficial de la FTACYL 2026-2027 (ftacyl.es)',ev:CAL_FTA,sf:CAL_SINFECHA},
+ rfeta:{ver:'2026-10-15',ls:'arqueria:cal:rfeta:v1',json:'calendario-rfeta.json',titulo:'Calendario RFETA 2026-2027',sub:'España',fuente:'calendario oficial de la RFETA 2026-2027, aprobado el 15/10/26 (federarco.es)',ev:[["rf1", "2027-01-22", "2027-01-24", "3d", "Campeonato de España de 3D + Arco Tradicional, Longbow y Desnudo en Sala", "Valdepeñas (Ciudad Real)", "RFETA"], ["rf2", "2027-01-30", "2027-01-31", "sala", "Campeonato de España para Deportistas con Discapacidad + Trofeo Arco y Salud en Sala (confirmar fecha)", "Lorca (Murcia)", "WA + RFETA"], ["rf3", "2027-02-04", "2027-02-07", "sala", "Campeonatos de España Arco Recurvo y Compuesto en Sala", "Lorca (Murcia)", "WA"], ["rf4", "2027-03-06", "2027-03-07", "3d", "I Gran Premio de España de 3D y Campo", "Tarazona (Zaragoza)", "WA - RFETA"], ["rf5", "2027-04-03", "2027-04-04", "aire", "I Gran Premio de España IBERDROLA de Tiro con Arco", "Andújar (Jaén)", "WA"], ["rf6", "2027-04-10", "2027-04-11", "otro", "Trofeo Nacional RFETA Run Archery", "Barcelona", "WA - RFETA"], ["rf7", "2027-04-24", "2027-04-25", "3d", "II Gran Premio de España de 3D y Campo", "Trillo (Guadalajara)", "WA - RFETA"], ["rf8", "2027-05-08", "2027-05-09", "aire", "I Gran Premio de España PROMESAS IBERDROLA (U21, U18 y U15)", "Madrid", "WA - RFETA"], ["rf9", "2027-05-14", "2027-05-16", "3d", "Campeonato de España de 3D", "Andújar (Jaén)", "WA - RFETA"], ["rf10", "2027-05-22", "2027-05-23", "aire", "II Gran Premio de España IBERDROLA de Tiro con Arco", "Madrid", "WA"], ["rf11", "2027-05-29", "2027-05-30", "aire", "Campeonato de España para Deportistas con Discapacidad + Trofeo Arco y Salud al Aire Libre", "Tarazona (Zaragoza)", "WA - RFETA"], ["rf12", "2027-06-04", "2027-06-06", "campo", "Campeonato de España de Campo", "Nájera (La Rioja)", "WA - RFETA"], ["rf13", "2027-06-12", "2027-06-13", "otro", "Campeonato de España de Clubes", "Madrid", "RFETA"], ["rf14", "2027-06-19", "2027-06-20", "aire", "Campeonato de España de Veteranos (todas las divisiones)", "Santurtzi (Vizcaya)", "WA - RFETA"], ["rf15", "2027-06-26", "2027-06-27", "aire", "II Gran Premio de España PROMESAS IBERDROLA (U21, U18 y U15) (confirmar fecha)", "Madrid", "WA - RFETA"], ["rf16", "2027-06-26", "2027-06-27", "otro", "Campeonato de España de Selecciones Autonómicas en Edad Escolar (CESA) y #PromesasRFETA (confirmar fecha)", "Madrid", "RFETA"], ["rf17", "2027-07-05", "2027-07-11", "aire", "Copa del Mundo Hyundai de Tiro con Arco", "Madrid", "WA"], ["rf18", "2027-07-17", "2027-07-18", "aire", "Campeonato de España IBERDROLA de Arco Tradicional, Longbow y Desnudo al Aire Libre", "Madrid", "WA - RFETA"], ["rf19", "2027-07-21", "2027-07-23", "aire", "Campeonato de España IBERDROLA de Edades (U21, U18 y U15)", "Madrid", "WA"], ["rf20", "2027-07-23", "2027-07-25", "aire", "Campeonato de España IBERDROLA Absoluto", "Madrid", "WA"]],sf:[]}
+};
+var CAL_PAN=false;
+function calDatos(k){
+  k=k||CAL_K; var d=CAL_DEF[k], base={ver:d.ver,titulo:d.titulo,eventos:d.ev,sinfecha:d.sf};
+  try{ var g=JSON.parse(localStorage.getItem(d.ls)||'null');
+    if(g&&g.ver&&g.ver>=d.ver&&g.eventos&&g.eventos.length&&g.sinfecha) return g; }catch(e){}
   return base;
 }
 function calFechaTxt(v){ var p=String(v).split('-'); if(p.length<3) return v; return Number(p[2])+' '+CAL_MES[Number(p[1])-1].toLowerCase()+' '+p[0]; }
-var calEstado='';
-function calActualiza(manual){
-  if(!window.fetch){ if(manual){ calEstado='Tu navegador no permite actualizar.'; render(); } return; }
-  if(manual){ calEstado='Buscando novedades…'; render(); }
-  fetch('calendario.json?x='+Date.now(),{cache:'no-store'}).then(function(r){
+var calEstado={};
+function calActualiza(manual,k){
+  k=k||CAL_K; var d=CAL_DEF[k];
+  if(!window.fetch){ if(manual){ calEstado[k]='Tu navegador no permite actualizar.'; render(); } return; }
+  if(manual){ calEstado[k]='Buscando novedades…'; render(); }
+  fetch(d.json+'?x='+Date.now(),{cache:'no-store'}).then(function(r){
     if(!r.ok) throw new Error('http'+r.status); return r.json();
   }).then(function(j){
     if(!j||!j.ver||!j.eventos||!j.eventos.length||!j.sinfecha) throw new Error('formato');
     var ok=j.eventos.every(function(e){ return e.length>=7&&/^\d{4}-\d\d-\d\d$/.test(e[1])&&/^\d{4}-\d\d-\d\d$/.test(e[2])&&CAL_TIPOS[e[3]]; });
     if(!ok) throw new Error('formato');
-    var act=calDatos();
+    var act=calDatos(k);
     if(j.ver>act.ver){
-      try{ localStorage.setItem(CAL_LS,JSON.stringify(j)); }catch(e){}
-      calEstado='✔ Calendario actualizado ('+calFechaTxt(j.ver)+').'; if(manual) toast('Calendario actualizado'); render();
-    } else if(manual){ calEstado='✔ Ya tienes el calendario más reciente ('+calFechaTxt(act.ver)+').'; render(); }
+      try{ localStorage.setItem(d.ls,JSON.stringify(j)); }catch(e){}
+      calEstado[k]='✔ Calendario actualizado ('+calFechaTxt(j.ver)+').'; if(manual) toast('Calendario actualizado'); render();
+    } else if(manual){ calEstado[k]='✔ Ya tienes el calendario más reciente ('+calFechaTxt(act.ver)+').'; render(); }
   }).catch(function(){
-    if(manual){ calEstado='No se pudo actualizar. Comprueba la conexión e inténtalo de nuevo.'; render(); }
+    if(manual){ calEstado[k]='No se pudo actualizar. Comprueba la conexión e inténtalo de nuevo.'; render(); }
   });
 }
 var CAL={m:null,sel:null,v:'mes',oc:{},form:false};
@@ -4543,7 +4548,7 @@ function calIso(d){ return d.getFullYear()+'-'+cp2(d.getMonth()+1)+'-'+cp2(d.get
 function calFecha(iso){ var p=iso.split('-'); return new Date(Number(p[0]),Number(p[1])-1,Number(p[2])); }
 function calEventos(){
   var c=calD(), l=calDatos().eventos.map(function(e){ return {id:e[0],f1:e[1],f2:e[2],t:e[3],n:e[4],l:e[5],o:e[6],mio:false}; });
-  c.propios.forEach(function(e){ l.push({id:e.id,f1:e.f1,f2:e.f2||e.f1,t:'propio',n:e.n,l:e.l||'',o:'',mio:true}); });
+  c.propios.filter(function(e){ return (e.cal||'fta')===CAL_K; }).forEach(function(e){ l.push({id:e.id,f1:e.f1,f2:e.f2||e.f1,t:'propio',n:e.n,l:e.l||'',o:'',mio:true}); });
   return l.filter(function(e){ return !CAL.oc[e.t]; });
 }
 function calRango(e){
@@ -4561,13 +4566,14 @@ function calFila(e){
     +(e.mio?'<button class="mini" data-act="caldel" data-id="'+esc(e.id)+'">Borrar</button>':'')+'</div></div>';
 }
 function calendarioFtacyl(){
+  var CD=CAL_DEF[CAL_K], usados={propio:1}; CD.ev.forEach(function(e){ usados[e[3]]=1; });
   if(!CAL.m){ var hh=new Date(); CAL.m=new Date(hh.getFullYear(),hh.getMonth(),1); }
   var hoy=calIso(new Date()), ev=calEventos(), c=calD(), y=CAL.m.getFullYear(), m=CAL.m.getMonth();
-  var h='<div class="card cal"><div class="calh"><b>📅 '+esc(calDatos().titulo||'Calendario FTACYL')+'</b><span>Castilla y León</span></div>';
+  var h='<div class="card cal"><div class="calh"><b>📅 '+esc(calDatos().titulo)+'</b><span>'+esc(CAL_DEF[CAL_K].sub)+'</span></div>';
   h+='<div class="calbar"><button class="mini" data-act="calprev" aria-label="Mes anterior">‹</button><b>'+CAL_MES[m]+' '+y+'</b>'
     +'<button class="mini" data-act="calnext" aria-label="Mes siguiente">›</button><button class="mini" data-act="calhoy">Hoy</button>'
     +'<span class="seg calseg"><button data-act="calvista" data-v="mes" data-on="'+(CAL.v==='mes'?1:0)+'">Mes</button><button data-act="calvista" data-v="agenda" data-on="'+(CAL.v==='agenda'?1:0)+'">Agenda</button></span></div>';
-  h+='<div class="calfil">'+Object.keys(CAL_TIPOS).map(function(t){
+  h+='<div class="calfil">'+Object.keys(CAL_TIPOS).filter(function(t){ return usados[t]; }).map(function(t){
     return '<button data-act="calfil" data-t="'+t+'" data-on="'+(CAL.oc[t]?0:1)+'"><i style="background:'+CAL_TIPOS[t][1]+'"></i>'+CAL_TIPOS[t][0]+'</button>'; }).join('')+'</div>';
   if(CAL.v==='mes'){
     var primero=new Date(y,m,1), off=(primero.getDay()+6)%7, dias=new Date(y,m+1,0).getDate(), filas=Math.ceil((off+dias)/7);
@@ -4576,7 +4582,7 @@ function calendarioFtacyl(){
       var d=new Date(y,m,1-off+i), iso=calIso(d), fuera=d.getMonth()!==m;
       var dd=ev.filter(function(e){ return e.f1<=iso&&iso<=e.f2; });
       h+='<button class="calc'+(fuera?' fuera':'')+(iso===hoy?' hoy':'')+(iso===CAL.sel?' sel':'')+'" data-act="caldia" data-d="'+iso+'"><span class="n">'+d.getDate()+'</span>'
-        +dd.slice(0,2).map(function(e){ return '<span class="chip" style="background:'+CAL_TIPOS[e.t][1]+'">'+(c.voy[e.id]?'★':'')+esc(e.n.replace(/^(\d)ª Jornada /,'J$1 ').replace(/^(\d)ª Tirada de /,'$1ª ').replace(/Campeonato( de)? ?/,'Cto. ').slice(0,10))+'</span>'; }).join('')
+        +dd.slice(0,2).map(function(e){ return '<span class="chip" style="background:'+CAL_TIPOS[e.t][1]+'">'+(c.voy[e.id]?'★':'')+esc(e.n.replace(/^(\d)ª Jornada /,'J$1 ').replace(/^(\d)ª Tirada de /,'$1ª ').replace(/Gran Premio de España( IBERDROLA)?( de Tiro con Arco)?( de)? ?/,'GP ').replace(/Campeonatos?( de España)?( IBERDROLA)?( de)? ?/,'Cto. ').slice(0,10))+'</span>'; }).join('')
         +(dd.length>2?'<span class="mas">+'+(dd.length-2)+'</span>':'')+'</button>';
     }
     h+='</div>';
@@ -4594,7 +4600,8 @@ function calendarioFtacyl(){
     fut.forEach(function(e){ var f=calFecha(e.f1), mm=CAL_MES[f.getMonth()]+' '+f.getFullYear();
       if(mm!==mes){ mes=mm; h+='<h3 class="calt">'+mm+'</h3>'; } h+=calFila(e); });
   }
-  h+='<h3 class="calt">Pendientes de fecha</h3><ul class="calsf">'+calDatos().sinfecha.filter(function(e){ return !CAL.oc[e[1]]; }).map(function(e){
+  var sfl=calDatos().sinfecha.filter(function(e){ return !CAL.oc[e[1]]; });
+  if(sfl.length) h+='<h3 class="calt">Pendientes de fecha</h3><ul class="calsf">'+sfl.map(function(e){
     return '<li><i style="background:'+CAL_TIPOS[e[1]][1]+'"></i>'+esc(e[2])+'</li>'; }).join('')+'</ul>';
   if(CAL.form){
     h+='<div class="calform"><h3 class="calt">Nueva cita</h3>'
@@ -4604,13 +4611,18 @@ function calendarioFtacyl(){
       +'<div class="field"><label>Dónde</label><input id="calf-l" maxlength="60" placeholder="Lugar"></div>'
       +'<div class="tecbar"><button class="mini" data-act="calsave">Guardar</button><button class="mini" data-act="calcancel">Cancelar</button></div></div>';
   } else h+='<button class="act act2" data-act="caladd" style="margin-top:10px">+ Añadir una cita mía</button>';
-  h+='<p class="nota" style="margin:10px 0 0">Fuente: calendario oficial de la FTACYL 2026-2027 (ftacyl.es). Las fechas pueden cambiar: confírmalas en la web de la federación.</p>'
+  h+='<p class="nota" style="margin:10px 0 0">Fuente: '+esc(CD.fuente)+'. Las fechas pueden cambiar: confírmalas en la web de la federación.</p>'
     +'<div class="tecbar" style="margin-top:8px"><button class="mini" data-act="calupd">🔄 Actualizar calendario</button></div>'
-    +'<p class="nota" style="margin:6px 0 0">'+(calEstado?esc(calEstado)+' ':'')+'Datos del '+calFechaTxt(calDatos().ver)+'.</p></div>';
+    +'<p class="nota" style="margin:6px 0 0">'+(calEstado[CAL_K]?esc(calEstado[CAL_K])+' ':'')+'Datos del '+calFechaTxt(calDatos().ver)+'.</p></div>';
   return h;
 }
 
 /* ---- selector de modalidad, dentro de la pantalla normal ---- */
+function pantallaCalendario(){
+  return '<div class="wrap"><div class="top"><span class="name">'+(CAL_K==='rfeta'?'Calendario RFETA':'Calendario FTACYL')+'</span><span style="margin-left:auto"></span>'
+    +'<span class="topbtns"><button class="swmodo" data-act="calvolver">⌂ Inicio</button></span></div>'
+    +calendarioFtacyl()+'</div>';
+}
 function pantallaModo(){
   return '<div class="wrap"><div class="modolin">'
     +'<svg width="54" height="54" viewBox="0 0 100 100" aria-hidden="true">'
@@ -4625,8 +4637,7 @@ function pantallaModo(){
     +'<button class="modobtn" data-act="modo" data-v="campo" data-on="'+(D.modo==='campo'?1:0)+'">'
     +'<b>Tiro en campo</b><span>Recorrido de figuras 3D, 12 o 24 puestos, dos flechas por puesto '
     +'con 11, 10, 8, 5 y cero. Patrulla con varios arqueros y clasificación en directo.</span></button>'
-    +'<div class="comunes">'+menuInicio(['arqueros','objetivos','prohisS','prohisC','material','tecnicas','copia'].map(function(id){ var s=subGrupo(id); return [id,s[0],s[1],s[2],s[3],'']; }),'comun').replace('class="inicio"','class="inicio apretado"')+'</div>'
-    +calendarioFtacyl()
+    +'<div class="comunes">'+menuInicio(['arqueros','objetivos','prohisS','prohisC','material','tecnicas','calfta','calrfeta','copia'].map(function(id){ var s=subGrupo(id); return [id,s[0],s[1],s[2],s[3],'']; }),'comun').replace('class="inicio"','class="inicio apretado"')+'</div>'
     +'<button class="nubelin" data-act="irnube">'
     +'<span class="bolita" style="background:'+estadoNube().c+'"></span>'+esc(estadoNube().largo)+'</button>'
     +'</div></div>';
@@ -5843,6 +5854,8 @@ function subGrupo(id){
    :id==='prohisC'?['📈','Progreso e Historial Campo','cómo mejoras · '+D.recorridos.length+(D.recorridos.length===1?' recorrido':' recorridos'),'#3D7CC9']
    :id==='material'?['🎒','Material','listas de Otero y Deva, fichas y fotos','#E8833A']
    :id==='tecnicas'?['📝','Técnicas y Formación',fSub(),'#E8833A']
+   :id==='calfta'?['📅','Calendario FTACYL','pruebas de Castilla y León 2026-27','#E8833A']
+   :id==='calrfeta'?['🇪🇸','Calendario RFETA','campeonatos de España 2026-27','#E8833A']
    :id==='pendientes'?['✅','Pendientes',pendHechos()?pendHechos()+' por hacer':'nada pendiente','#A98BE0']
    :['💾','Copias y claves','copia de seguridad, nube y clave','#A98BE0'];
 }
@@ -6330,6 +6343,7 @@ function render(){
   if(U.tab==='rec2d') R3K='2'; else if(U.tab==='rec3d') R3K='3'; else if(U.tab==='progreso') R3K=(U.pVista==='2d')?'2':'3';
   SES.pon('utab',U.tab); SES.pon('ctab',C.tab);
   if(D.modo!=='campo'){ MD.vista=false; escuchaSensor(false); cierraCamara(); C.camOn=false; geoOff(); }
+  if(CAL_PAN){ document.getElementById('app').innerHTML=pantallaCalendario(); return; }
   if(eligiendo || !D.modo){ document.getElementById('app').innerHTML=pantallaModo(); return; }
   if(D.modo==='campo'){ renderCampo(); return; }
   var A=arqActual();
@@ -6865,8 +6879,10 @@ document.getElementById('app').addEventListener('click',function(ev){
   else if(a==='calsave'){
     var cn=(document.getElementById('calf-n')||{}).value||'', c1=(document.getElementById('calf-d1')||{}).value||'', c2=(document.getElementById('calf-d2')||{}).value||'', cl=(document.getElementById('calf-l')||{}).value||'';
     if(!cn.trim()||!c1){ toast('Escribe qué es y la fecha.'); }
-    else { if(c2&&c2<c1) c2=c1; calD().propios.push({id:'p'+uid(),f1:c1,f2:c2||c1,n:cn.trim(),l:cl.trim()}); CAL.form=false; var fz2=calFecha(c1); CAL.m=new Date(fz2.getFullYear(),fz2.getMonth(),1); CAL.sel=c1; save(); render(); } }
+    else { if(c2&&c2<c1) c2=c1; calD().propios.push({id:'p'+uid(),f1:c1,f2:c2||c1,n:cn.trim(),l:cl.trim(),cal:CAL_K}); CAL.form=false; var fz2=calFecha(c1); CAL.m=new Date(fz2.getFullYear(),fz2.getMonth(),1); CAL.sel=c1; save(); render(); } }
   else if(a==='caldel'){ var c3=calD(), id3=b.dataset.id; c3.propios=c3.propios.filter(function(e){ return e.id!==id3; }); delete c3.voy[id3]; save(); render(); }
+  else if(a==='comun'&&(v==='calfta'||v==='calrfeta')){ CAL_K=(v==='calrfeta')?'rfeta':'fta'; CAL_PAN=true; CAL.sel=null; CAL.form=false; render(); window.scrollTo(0,0); }
+  else if(a==='calvolver'){ CAL_PAN=false; CAL.form=false; render(); window.scrollTo(0,0); }
   else if(a==='comun'){ if(!D.modo) D.modo='sala';
     if(v==='prohisS'){ D.modo='sala'; v=(U.ph==='historial')?'historial':'progreso'; U.ph=v; if(v==='historial'){ U.hVista='mejores'; U.hArq=null; U.hSoloInc=false; } U.tab=v; C.tab='inicio'; save(); }
     else if(v==='prohisC'){ D.modo='campo'; v=(C.ph==='histcampo')?'histcampo':'progreso'; C.ph=v; C.tab=v; U.tab='inicio'; save(); }
@@ -7549,7 +7565,7 @@ if(reanuda){
 }
 eligiendo = !(reanuda && SES.lee('elegido') && D.modo);
 render();
-setTimeout(function(){ try{ calActualiza(false); }catch(e){} },2000);
+setTimeout(function(){ try{ calActualiza(false,'fta'); calActualiza(false,'rfeta'); }catch(e){} },2000);
 if(hayPin() && pideAlArrancar()) abreLock('');
 setTimeout(function(){ compruebaNube(); vivoOn(); },1200);
 if(C.recienLigada){ toast('Nube configurada con el enlace. Trayendo tus datos…'); C.recienLigada=false; }

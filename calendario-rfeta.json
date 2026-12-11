@@ -1,0 +1,187 @@
+{
+ "ver": "2026-10-15",
+ "titulo": "Calendario RFETA 2026-2027",
+ "eventos": [
+  [
+   "rf1",
+   "2027-01-22",
+   "2027-01-24",
+   "3d",
+   "Campeonato de España de 3D + Arco Tradicional, Longbow y Desnudo en Sala",
+   "Valdepeñas (Ciudad Real)",
+   "RFETA"
+  ],
+  [
+   "rf2",
+   "2027-01-30",
+   "2027-01-31",
+   "sala",
+   "Campeonato de España para Deportistas con Discapacidad + Trofeo Arco y Salud en Sala (confirmar fecha)",
+   "Lorca (Murcia)",
+   "WA + RFETA"
+  ],
+  [
+   "rf3",
+   "2027-02-04",
+   "2027-02-07",
+   "sala",
+   "Campeonatos de España Arco Recurvo y Compuesto en Sala",
+   "Lorca (Murcia)",
+   "WA"
+  ],
+  [
+   "rf4",
+   "2027-03-06",
+   "2027-03-07",
+   "3d",
+   "I Gran Premio de España de 3D y Campo",
+   "Tarazona (Zaragoza)",
+   "WA - RFETA"
+  ],
+  [
+   "rf5",
+   "2027-04-03",
+   "2027-04-04",
+   "aire",
+   "I Gran Premio de España IBERDROLA de Tiro con Arco",
+   "Andújar (Jaén)",
+   "WA"
+  ],
+  [
+   "rf6",
+   "2027-04-10",
+   "2027-04-11",
+   "otro",
+   "Trofeo Nacional RFETA Run Archery",
+   "Barcelona",
+   "WA - RFETA"
+  ],
+  [
+   "rf7",
+   "2027-04-24",
+   "2027-04-25",
+   "3d",
+   "II Gran Premio de España de 3D y Campo",
+   "Trillo (Guadalajara)",
+   "WA - RFETA"
+  ],
+  [
+   "rf8",
+   "2027-05-08",
+   "2027-05-09",
+   "aire",
+   "I Gran Premio de España PROMESAS IBERDROLA (U21, U18 y U15)",
+   "Madrid",
+   "WA - RFETA"
+  ],
+  [
+   "rf9",
+   "2027-05-14",
+   "2027-05-16",
+   "3d",
+   "Campeonato de España de 3D",
+   "Andújar (Jaén)",
+   "WA - RFETA"
+  ],
+  [
+   "rf10",
+   "2027-05-22",
+   "2027-05-23",
+   "aire",
+   "II Gran Premio de España IBERDROLA de Tiro con Arco",
+   "Madrid",
+   "WA"
+  ],
+  [
+   "rf11",
+   "2027-05-29",
+   "2027-05-30",
+   "aire",
+   "Campeonato de España para Deportistas con Discapacidad + Trofeo Arco y Salud al Aire Libre",
+   "Tarazona (Zaragoza)",
+   "WA - RFETA"
+  ],
+  [
+   "rf12",
+   "2027-06-04",
+   "2027-06-06",
+   "campo",
+   "Campeonato de España de Campo",
+   "Nájera (La Rioja)",
+   "WA - RFETA"
+  ],
+  [
+   "rf13",
+   "2027-06-12",
+   "2027-06-13",
+   "otro",
+   "Campeonato de España de Clubes",
+   "Madrid",
+   "RFETA"
+  ],
+  [
+   "rf14",
+   "2027-06-19",
+   "2027-06-20",
+   "aire",
+   "Campeonato de España de Veteranos (todas las divisiones)",
+   "Santurtzi (Vizcaya)",
+   "WA - RFETA"
+  ],
+  [
+   "rf15",
+   "2027-06-26",
+   "2027-06-27",
+   "aire",
+   "II Gran Premio de España PROMESAS IBERDROLA (U21, U18 y U15) (confirmar fecha)",
+   "Madrid",
+   "WA - RFETA"
+  ],
+  [
+   "rf16",
+   "2027-06-26",
+   "2027-06-27",
+   "otro",
+   "Campeonato de España de Selecciones Autonómicas en Edad Escolar (CESA) y #PromesasRFETA (confirmar fecha)",
+   "Madrid",
+   "RFETA"
+  ],
+  [
+   "rf17",
+   "2027-07-05",
+   "2027-07-11",
+   "aire",
+   "Copa del Mundo Hyundai de Tiro con Arco",
+   "Madrid",
+   "WA"
+  ],
+  [
+   "rf18",
+   "2027-07-17",
+   "2027-07-18",
+   "aire",
+   "Campeonato de España IBERDROLA de Arco Tradicional, Longbow y Desnudo al Aire Libre",
+   "Madrid",
+   "WA - RFETA"
+  ],
+  [
+   "rf19",
+   "2027-07-21",
+   "2027-07-23",
+   "aire",
+   "Campeonato de España IBERDROLA de Edades (U21, U18 y U15)",
+   "Madrid",
+   "WA"
+  ],
+  [
+   "rf20",
+   "2027-07-23",
+   "2027-07-25",
+   "aire",
+   "Campeonato de España IBERDROLA Absoluto",
+   "Madrid",
+   "WA"
+  ]
+ ],
+ "sinfecha": []
+}
