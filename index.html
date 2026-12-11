@@ -226,6 +226,14 @@ table.grid tr td:last-child{border-radius:0 6px 6px 0;}
 .r3tn span{color:var(--dim);font-size:13px;}
 .r3row{display:grid;grid-template-columns:26px 58px 1fr 38px;gap:8px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line);cursor:pointer;}
 .r3row b{font-size:16px;}
+.r3grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(136px,1fr));gap:7px;margin:4px 0 8px;}
+.r3grid .r3tn{grid-column:1/-1;}
+.r3cel{background:#151C24;border-radius:10px;padding:6px 8px;box-shadow:inset 0 0 0 1px var(--line);cursor:pointer;min-width:0;}
+.r3cel[data-sel="1"]{box-shadow:inset 0 0 0 2px var(--gold);}
+.r3c1{display:flex;align-items:baseline;gap:6px;margin-bottom:4px;}
+.r3c1 b{font-size:15px;}.r3c1 span{font-size:12px;color:var(--dim);}.r3c1 .r3st{margin-left:auto;}
+.r3cel .r3ch{display:flex;flex-wrap:wrap;gap:4px;}
+.r3cel .r3ch i{font-style:normal;font-weight:800;font-size:13px;min-width:28px;text-align:center;padding:3px 4px;border-radius:6px;}
 .r3row .r3ch i{display:inline-block;font-style:normal;font-weight:800;font-size:14px;min-width:30px;text-align:center;padding:4px 6px;margin-right:5px;border-radius:7px;}
 .r3row.r3h{grid-template-columns:1fr auto 42px;}
 .r3row.r3h small,.r3pt small{display:block;color:var(--dim);font-size:12px;font-weight:500;}
@@ -1437,7 +1445,7 @@ var STORE='arqueria:datos:v1';
 var WV=/;\s*wv\)/.test(navigator.userAgent||'');
 
 /* ---- ¿conserva este móvil lo que la app guarda? ---- */
-var APP_VER=130;   /* debe coincidir con el número de arquero-vNN en sw.js */
+var APP_VER=131;   /* debe coincidir con el número de arquero-vNN en sw.js */
 var ALM={ok:true,causa:'',persist:null,primera:0,aperturas:0,previa:0};
 var LIMITE_ALM=5242880;   /* caracteres que admite el navegador por página, más o menos */
 function pruebaAlmacen(){
@@ -6182,13 +6190,15 @@ function r3Resumen(r){
   var tot=r3Total(r), mx=r3Max(r), n=r3Flechas(r);
   var nn=r.dist.length, TT=r3T(r);
   var h='<div class="card"><div class="chead"><h2>Resumen</h2><span>'+r3Hechos(r)+' de '+r.tiros.length+' puestos</span></div>';
+  h+='<div class="r3grid">';
   r.tiros.forEach(function(t,i){
     var s=0; t.forEach(function(v){ s+=pts3(v); });
     if(TT>1&&i%nn===0){ var st=0,k; for(k=i;k<i+nn;k++) r.tiros[k].forEach(function(v){ st+=pts3(v); });
       h+='<div class="r3tn"><b>Tanda '+(i/nn+1)+'</b><span>'+st+' de '+(nn*r.fp*11)+'</span></div>'; }
-    h+='<div class="r3row" data-act="r3ir" data-v="'+i+'"><b>'+(i%nn+1)+'</b><span>'+fmtN(r3Dist(r,i))+' m</span><span class="r3ch">'
-      +t.map(function(v){ return '<i style="'+sty(color3(v))+'">'+(v==null?'·':v)+'</i>'; }).join('')+'</span><b>'+(t.some(function(v){ return v!=null; })?s:'')+'</b></div>';
+    h+='<div class="r3cel" data-act="r3ir" data-v="'+i+'"'+(i===U.r3i?' data-sel="1"':'')+'><div class="r3c1"><b>'+(i%nn+1)+'</b><span>'+fmtN(r3Dist(r,i))+' m</span><b class="r3st">'+(t.some(function(v){ return v!=null; })?s:'')+'</b></div><span class="r3ch">'
+      +t.map(function(v){ return '<i style="'+sty(color3(v))+'">'+(v==null?'·':v)+'</i>'; }).join('')+'</span></div>';
   });
+  h+='</div>';
   h+='<div class="r3tot"><span>Total</span><b>'+tot+'</b><small>de '+mx+(n?' · media '+fmtN(Math.round(tot/n*10)/10)+' por flecha':'')+'</small></div>';
   var oe=r3ObjEstado(r);
   if(oe) h+='<div class="objfila"><b>Objetivo</b> Recorrido '+r3N()+': '+objCTexto(oe.o)
