@@ -226,6 +226,10 @@ table.grid tr td:last-child{border-radius:0 6px 6px 0;}
 .r3tn span{color:var(--dim);font-size:13px;}
 .r3row{display:grid;grid-template-columns:26px 58px 1fr 38px;gap:8px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line);cursor:pointer;}
 .r3row b{font-size:16px;}
+.phbox{overflow:auto;max-height:64vh;border-radius:10px;background:#000;}.phbox canvas{display:block;margin:0 auto;}
+.phchips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;}
+.phchip{min-width:40px;height:40px;border-radius:9px;border:0;font-weight:800;font-size:16px;position:relative;}
+.phchip small{position:absolute;top:0;right:3px;font-size:11px;color:#000;}
 .r3tab{margin:6px 0 8px;font-size:14px;}
 .r3h0,.r3f{display:grid;grid-template-columns:84px repeat(var(--nt),minmax(0,1fr));gap:4px;align-items:center;}
 .r3h0{color:var(--gold);font-size:12px;font-weight:700;text-align:center;padding-bottom:3px;border-bottom:1px solid var(--line);}
@@ -1448,7 +1452,7 @@ var STORE='arqueria:datos:v1';
 var WV=/;\s*wv\)/.test(navigator.userAgent||'');
 
 /* ---- ¿conserva este móvil lo que la app guarda? ---- */
-var APP_VER=132;   /* debe coincidir con el número de arquero-vNN en sw.js */
+var APP_VER=133;   /* debe coincidir con el número de arquero-vNN en sw.js */
 var ALM={ok:true,causa:'',persist:null,primera:0,aperturas:0,previa:0};
 var LIMITE_ALM=5242880;   /* caracteres que admite el navegador por página, más o menos */
 function pruebaAlmacen(){
@@ -4629,6 +4633,96 @@ function calendarioFtacyl(){
 }
 
 /* ---- selector de modalidad, dentro de la pantalla normal ---- */
+/* ================= PUNTUAR CON FOTO DE LA DIANA (sala) =================
+   Se hace o elige una foto de la diana, se marca el centro y el borde, y se toca cada flecha: la app calcula el anillo. La foto no se guarda. */
+var PH={on:false,cv:null,step:0,cx:0,cy:0,R:0,pts:[],zoom:1,cm:40,tri:false};
+var PH_RADIO_FLECHA=0.27;   /* cm: radio de la flecha; si toca la línea cuenta el anillo de dentro */
+function phScore(dpx,Rpx,cm,tri){
+  var Rcm=cm/2, dcm=dpx/Rpx*Rcm, nR=tri?5:10, w=Rcm/nR;
+  function en(e){ if(e>Rcm) return 'M'; if(e<=w/2) return 'X'; var k=Math.max(1,Math.ceil(e/w-1e-9)); return String(11-k); }
+  var e=Math.max(0,dcm-PH_RADIO_FLECHA), v=en(e), a=en(Math.max(0,e-0.15*w)), b=en(e+0.15*w), alt=null;
+  if(a!==b){ alt=(v===a)?b:a; }
+  return {v:v,alt:alt};
+}
+function phValor(pt){ var r=phScore(Math.hypot(pt.x-PH.cx,pt.y-PH.cy),PH.R,PH.cm,PH.tri); return (pt.sw&&r.alt)?r.alt:r.v; }
+function phLibres(){ var s=draft(); return Math.max(0,(nE(s)-U.sel.end)*nA(s)-U.sel.arrow); }
+function pantallaFoto(){
+  var inf=infoMod(modU());
+  return '<div class="wrap"><div class="top"><span class="name">📷 Puntuar con foto</span><span style="margin-left:auto"></span>'
+    +'<span class="topbtns"><button class="swmodo" data-act="phcierra">✕ Cerrar</button></span></div>'
+    +'<div class="card"><p class="stat" style="margin:0 0 8px">Diana de '+esc(inf.txt)+' · '+inf.dist+' m. Mejor foto de frente, sin inclinar el móvil.</p>'
+    +'<input type="file" id="phfile" accept="image/*" style="display:none">'
+    +'<div class="tecbar"><button class="mini" data-act="phelige">'+(PH.cv?'Otra foto':'📷 Hacer o elegir foto')+'</button>'
+    +(PH.cv?'<button class="mini" data-act="phzoom" data-v="-1">Zoom −</button><button class="mini" data-act="phzoom" data-v="1">Zoom +</button>':'')+'</div>'
+    +'<p class="nota" id="phinfo" style="margin:8px 0">'+(PH.cv?'':'Primero haz la foto de la diana.')+'</p>'
+    +'<div class="phbox" id="phbox"'+(PH.cv?'':' hidden')+'><canvas id="phcv"></canvas></div>'
+    +'<div id="phlista"></div></div></div>';
+}
+function phInfoTxt(){
+  if(PH.step===0) return '1 · Toca el <b>centro</b> de la diana (la cruz del 10).';
+  if(PH.step===1) return '2 · Toca el <b>borde exterior</b> de la diana: la línea más grande, donde acaba el '+(PH.tri?'6':'1')+'. Verás los anillos dibujados encima; deben coincidir con los de la foto.';
+  return '3 · Toca <b>cada flecha</b> donde entra en la diana. Con el zoom puedes acercarte.';
+}
+function phRefresca(){
+  var cv=document.getElementById('phcv'); if(!cv||!PH.cv) return;
+  var W=PH.cv.width,H=PH.cv.height; cv.width=W; cv.height=H;
+  var box=document.getElementById('phbox'), base=Math.min(box.clientWidth||W, window.innerHeight*0.6*W/H);
+  cv.style.width=Math.round(base*PH.zoom)+'px';
+  var g=cv.getContext('2d'), lw=Math.max(1.5,W/450);
+  g.drawImage(PH.cv,0,0);
+  if(PH.step>=1){
+    g.lineWidth=lw; g.strokeStyle='#FF00C8'; g.beginPath(); g.moveTo(PH.cx-lw*6,PH.cy); g.lineTo(PH.cx+lw*6,PH.cy); g.moveTo(PH.cx,PH.cy-lw*6); g.lineTo(PH.cx,PH.cy+lw*6); g.stroke();
+  }
+  if(PH.step>=2){
+    var nR=PH.tri?5:10, i;
+    g.lineWidth=lw*0.8; g.strokeStyle='rgba(255,0,200,.85)';
+    for(i=1;i<=nR;i++){ g.beginPath(); g.arc(PH.cx,PH.cy,PH.R*i/nR,0,7); g.stroke(); }
+    g.setLineDash([lw*3,lw*3]); g.beginPath(); g.arc(PH.cx,PH.cy,PH.R/nR/2,0,7); g.stroke(); g.setLineDash([]);
+    PH.pts.forEach(function(pt,k){
+      var v=phValor(pt), dud=phScore(Math.hypot(pt.x-PH.cx,pt.y-PH.cy),PH.R,PH.cm,PH.tri).alt;
+      g.beginPath(); g.arc(pt.x,pt.y,lw*3.2,0,7); g.fillStyle=dud?'#FFA500':'#00E676'; g.fill(); g.lineWidth=lw*0.9; g.strokeStyle='#000'; g.stroke();
+      g.font='bold '+Math.round(lw*8)+'px sans-serif'; g.fillStyle='#fff'; g.strokeStyle='#000'; g.lineWidth=lw*1.6;
+      g.strokeText((k+1)+': '+v,pt.x+lw*5,pt.y-lw*4); g.fillText((k+1)+': '+v,pt.x+lw*5,pt.y-lw*4);
+    });
+  }
+  var inf=document.getElementById('phinfo'); if(inf) inf.innerHTML=phInfoTxt();
+  var L=document.getElementById('phlista'); if(!L) return;
+  if(PH.step<2){ L.innerHTML=(PH.step===1?'<div class="tecbar"><button class="mini" data-act="phcalib">Volver a marcar el centro</button></div>':''); return; }
+  var tot=0, h='<div class="phchips">';
+  PH.pts.forEach(function(pt,k){
+    var r=phScore(Math.hypot(pt.x-PH.cx,pt.y-PH.cy),PH.R,PH.cm,PH.tri), v=phValor(pt); tot+=val(v);
+    h+='<button class="phchip" data-act="phalt" data-i="'+k+'" style="'+sty(ringc(v))+'">'+v+(r.alt?'<small>?</small>':'')+'</button>';
+  });
+  h+='</div>'+(PH.pts.some(function(pt){ return phScore(Math.hypot(pt.x-PH.cx,pt.y-PH.cy),PH.R,PH.cm,PH.tri).alt; })
+    ?'<p class="nota" style="margin:6px 0">Las flechas con <b>?</b> están muy cerca de una línea. Tócalas para cambiar al anillo de al lado si lo ves distinto en la foto.</p>':'')
+    +'<p class="stat" style="margin:6px 0">'+PH.pts.length+' flecha'+(PH.pts.length===1?'':'s')+' marcada'+(PH.pts.length===1?'':'s')+' · '+tot+' puntos · caben '+phLibres()+' en la tirada</p>'
+    +'<div class="tecbar"><button class="mini" data-act="phquita"'+(PH.pts.length?'':' disabled')+'>Quitar última</button><button class="mini" data-act="phcalib">Recalibrar</button></div>'
+    +'<button class="act" data-act="phaplica" style="margin-top:10px"'+(PH.pts.length?'':' disabled')+'>Anotar estas flechas en la tirada</button>';
+  L.innerHTML=h;
+}
+function phInit(){
+  var f=document.getElementById('phfile'), cv=document.getElementById('phcv');
+  if(f) f.addEventListener('change',function(){
+    var fl=f.files&&f.files[0]; if(!fl) return;
+    var rd=new FileReader(); rd.onload=function(){
+      var im=new Image(); im.onload=function(){
+        var k=Math.min(1,1600/Math.max(im.width,im.height)), c=document.createElement('canvas');
+        c.width=Math.round(im.width*k); c.height=Math.round(im.height*k); c.getContext('2d').drawImage(im,0,0,c.width,c.height);
+        PH.cv=c; PH.step=0; PH.pts=[]; PH.zoom=1; render();
+      }; im.onerror=function(){ toast('No se pudo abrir la foto'); }; im.src=rd.result; };
+    rd.readAsDataURL(fl);
+  });
+  if(cv){
+    cv.addEventListener('click',function(ev){
+      var r=cv.getBoundingClientRect(), x=(ev.clientX-r.left)*cv.width/r.width, y=(ev.clientY-r.top)*cv.height/r.height;
+      if(PH.step===0){ PH.cx=x; PH.cy=y; PH.step=1; }
+      else if(PH.step===1){ var d=Math.hypot(x-PH.cx,y-PH.cy); if(d<20){ toast('Toca más lejos del centro, en el borde de la diana'); return; } PH.R=d; PH.step=2; PH.pts.forEach(function(p){ p.sw=false; }); }
+      else { if(PH.pts.length>=phLibres()){ toast('Ya no caben más flechas en la tirada'); return; } PH.pts.push({x:x,y:y,sw:false}); }
+      phRefresca();
+    });
+    phRefresca();
+  }
+}
 function pantallaCalendario(){
   return '<div class="wrap"><div class="top"><span class="name">'+(CAL_K==='rfeta'?'Calendario RFETA':'Calendario FTACYL')+'</span><span style="margin-left:auto"></span>'
     +'<span class="topbtns"><button class="swmodo" data-act="calvolver">⌂ Inicio</button></span></div>'
@@ -6363,6 +6457,7 @@ function render(){
   if(U.tab==='rec2d') R3K='2'; else if(U.tab==='rec3d') R3K='3'; else if(U.tab==='progreso') R3K=(U.pVista==='2d')?'2':'3';
   SES.pon('utab',U.tab); SES.pon('ctab',C.tab);
   if(D.modo!=='campo'){ MD.vista=false; escuchaSensor(false); cierraCamara(); C.camOn=false; geoOff(); }
+  if(PH.on){ document.getElementById('app').innerHTML=pantallaFoto(); phInit(); return; }
   if(CAL_PAN){ document.getElementById('app').innerHTML=pantallaCalendario(); return; }
   if(eligiendo || !D.modo){ document.getElementById('app').innerHTML=pantallaModo(); return; }
   if(D.modo==='campo'){ renderCampo(); return; }
@@ -6434,7 +6529,8 @@ function render(){
     (s.col?KEYSCOL:s.tri?KEYSTRI:KEYS).forEach(function(v){
       var pv=s.col?(v==='M'?0:(s.pts||ptsCol())[v]):null;
       h+='<button data-act="shoot" data-v="'+v+'"'+(bloq?' disabled':'')+' style="'+sty(ringc(v))+'">'+(s.col?NOMCOL[v]+'<small>'+pv+' pt'+(Number(pv)===1?'':'s')+'</small>':v)+'</button>'; });
-    h+='<button class="undo" data-act="undo">Borrar última</button></div></div>';
+    h+='<button class="undo" data-act="undo">Borrar última</button></div>'
+      +(s.col?'':'<button class="act act2" data-act="phabre" style="margin-top:10px"'+(bloq?' disabled':'')+'>📷 Puntuar con foto de la diana</button>')+'</div>';
 
     var chipW=na<=6?21:na<=9?18:15, fz=na<=6?12:na<=9?11:10;
     h+='<div class="card"><div class="tablewrap"><table class="grid"><thead><tr><th></th>'
@@ -6902,6 +6998,14 @@ document.getElementById('app').addEventListener('click',function(ev){
     else { if(c2&&c2<c1) c2=c1; calD().propios.push({id:'p'+uid(),f1:c1,f2:c2||c1,n:cn.trim(),l:cl.trim(),cal:CAL_K}); CAL.form=false; var fz2=calFecha(c1); CAL.m=new Date(fz2.getFullYear(),fz2.getMonth(),1); CAL.sel=c1; save(); render(); } }
   else if(a==='caldel'){ var c3=calD(), id3=b.dataset.id; c3.propios=c3.propios.filter(function(e){ return e.id!==id3; }); delete c3.voy[id3]; save(); render(); }
   else if(a==='comun'&&(v==='calfta'||v==='calrfeta')){ CAL_K=(v==='calrfeta')?'rfeta':'fta'; CAL_PAN=true; CAL.sel=null; CAL.form=false; render(); window.scrollTo(0,0); }
+  else if(a==='phabre'){ var sf=draft(); if(!gimOk(arqActual())){ toast('Completa la gimnasia antes de anotar'); } else { var im0=infoMod(modU()); PH.on=true; PH.cm=im0.cm; PH.tri=!!im0.tri; PH.cv=null; PH.step=0; PH.pts=[]; PH.zoom=1; render(); window.scrollTo(0,0); } }
+  else if(a==='phcierra'){ PH.on=false; PH.cv=null; render(); }
+  else if(a==='phelige'){ var ff=document.getElementById('phfile'); if(ff){ ff.value=''; ff.click(); } }
+  else if(a==='phzoom'){ PH.zoom=Math.min(4,Math.max(1,PH.zoom+Number(v)*0.5)); phRefresca(); }
+  else if(a==='phcalib'){ PH.step=0; phRefresca(); }
+  else if(a==='phquita'){ PH.pts.pop(); phRefresca(); }
+  else if(a==='phalt'){ var pq=PH.pts[Number(b.dataset.i)]; if(pq){ pq.sw=!pq.sw; phRefresca(); } }
+  else if(a==='phaplica'){ var lista=PH.pts.map(phValor); PH.on=false; PH.cv=null; lista.forEach(function(v0){ shoot(v0); }); toast(lista.length+' flecha'+(lista.length===1?'':'s')+' anotada'+(lista.length===1?'':'s')); }
   else if(a==='calvolver'){ CAL_PAN=false; CAL.form=false; render(); window.scrollTo(0,0); }
   else if(a==='comun'){ if(!D.modo) D.modo='sala';
     if(v==='prohisS'){ D.modo='sala'; v=(U.ph==='historial')?'historial':'progreso'; U.ph=v; if(v==='historial'){ U.hVista='mejores'; U.hArq=null; U.hSoloInc=false; } U.tab=v; C.tab='inicio'; save(); }
