@@ -1462,7 +1462,7 @@ var STORE='arqueria:datos:v1';
 var WV=/;\s*wv\)/.test(navigator.userAgent||'');
 
 /* ---- ¿conserva este móvil lo que la app guarda? ---- */
-var APP_VER=137;   /* debe coincidir con el número de arquero-vNN en sw.js */
+var APP_VER=138;   /* debe coincidir con el número de arquero-vNN en sw.js */
 var ALM={ok:true,causa:'',persist:null,primera:0,aperturas:0,previa:0};
 var LIMITE_ALM=5242880;   /* caracteres que admite el navegador por página, más o menos */
 function pruebaAlmacen(){
@@ -1665,7 +1665,7 @@ function guardaCopiaAuto(o){ try{ localStorage.setItem(COPIAAUTO,JSON.stringify(
 function dia0(ms){ var d=new Date(ms); return new Date(d.getFullYear(),d.getMonth(),d.getDate()).getTime(); }
 function diasEntre(a,b){ return Math.round((dia0(b)-dia0(a))/86400000); }          /* días de calendario (no horas): aguanta el cambio de hora */
 function hayDatosCopia(){
-  return !!((D.sessions&&D.sessions.length)||(D.recorridos&&D.recorridos.length)||(D.ligas&&D.ligas.length)||(D.ligasSala&&D.ligasSala.length)||(D.rec3d&&D.rec3d.length)
+  return !!((D.sessions&&D.sessions.length)||(D.recorridos&&D.recorridos.length)||(D.ligas&&D.ligas.length)||(D.ligasSala&&D.ligasSala.length)||(D.ligasCampo&&D.ligasCampo.length)||(D.ligasPunt&&D.ligasPunt.length)||(D.rec3d&&D.rec3d.length)
     ||(D.tecnicas&&D.tecnicas.length)||(D.material&&D.material.length)||(D.arqueros||[]).some(function(a){ return a&&(a.eq||a.foto); })
     ||(D.pend&&(((D.pend.trabajos||[]).length)+((D.pend.compras||[]).length))));
 }
@@ -1796,7 +1796,7 @@ function reparaDatos(){
   if(!D.pend) D.pend={trabajos:[],compras:[]};
   D.pend.trabajos=(aLista(D.pend.trabajos)||[]).filter(Boolean);
   D.pend.compras=(aLista(D.pend.compras)||[]).filter(Boolean);
-  ['ligas','ligasSala'].forEach(function(k){
+  LIGAS_K.forEach(function(k){
     D[k]=(aLista(D[k])||[]).filter(Boolean);
     D[k].forEach(function(L){ L.jornadas=(aLista(L.jornadas)||[]).filter(Boolean);
       if(L.clasif!==undefined){ L.clasif=(aLista(L.clasif)||[]).filter(Boolean);
@@ -1848,6 +1848,8 @@ var D={v:4,modo:'',arqueros:[],sites:['Sitio 1','Sitio 2','Sitio 3','Sitio 4'],f
   if(p.ts) D.ts=p.ts;
   if(p.ligas) D.ligas=p.ligas;
   if(p.ligasSala) D.ligasSala=p.ligasSala;
+  if(p.ligasCampo) D.ligasCampo=p.ligasCampo;
+  if(p.ligasPunt) D.ligasPunt=p.ligasPunt;
   if(p.rec3d) D.rec3d=p.rec3d;
   if(p.rec3dDist) D.rec3dDist=p.rec3dDist;
   if(p.rec3dProp) D.rec3dProp=p.rec3dProp;
@@ -2027,7 +2029,7 @@ function cambiaSync(campo,valor){
 function paquete(){
   var d=JSON.parse(JSON.stringify(D));
   delete d.sync;                       /* cada móvil conserva su propia configuración */
-  ['ligas','ligasSala'].forEach(function(k){ (d[k]||[]).forEach(marcaDocsLigas); });
+  LIGAS_K.forEach(function(k){ (d[k]||[]).forEach(marcaDocsLigas); });
   /* se manda como texto: Firebase borra los nulos y desordena las listas */
   return {ts:D.ts||Date.now(),v:2,json:JSON.stringify(d)};
 }
@@ -2085,7 +2087,8 @@ function cyrb53(str){
 }
 var HC={};
 function hashParte(k,t){ var c=HC[k]; if(c&&c.t===t) return c.h; var h=cyrb53(t); HC[k]={t:t,h:h}; return h; }
-function clavesLigas(){ return ['ligas','ligasSala']; }
+var LIGAS_K=['ligas','ligasSala','ligasCampo','ligasPunt'];
+function clavesLigas(){ return LIGAS_K; }
 /* lo que de una liga puede llevar documento: cada tirada (doc) y la clasificación general entera (claDoc) */
 function objetosConDoc(L){
   var r=[];
@@ -2222,7 +2225,7 @@ function partes(){
   var o={}, k, i;
   for(k in D){
     if(NO_SYNC[k]||typeof D[k]==='function'||D[k]===undefined) continue;
-    o[k]=JSON.stringify((k==='ligas'||k==='ligasSala')?ligasSinDocs(k):D[k]);
+    o[k]=JSON.stringify((LIGAS_K.indexOf(k)>=0)?ligasSinDocs(k):D[k]);
   }
   for(i=0;i<(D.campos||[]).length;i++) o['campo'+i]=JSON.stringify(D.campos[i]);
   return o;
@@ -3008,7 +3011,7 @@ function sinFotos(d){
   (d.tecnicas||[]).forEach(function(t){ t.fotos=[]; });
   (d.material||[]).forEach(function(t){ t.fotos=[]; });
   ['rec3dFotos','rec2dFotos'].forEach(function(kf){ Object.keys(d[kf]||{}).forEach(function(s){ Object.keys(d[kf][s]||{}).forEach(function(p){ if(d[kf][s][p]) d[kf][s][p].foto=null; }); }); });
-  ['ligas','ligasSala'].forEach(function(k){ (d[k]||[]).forEach(function(L){ objetosConDoc(L).forEach(function(e){ delete e.o[e.c]; delete e.o[e.f]; }); }); });
+  LIGAS_K.forEach(function(k){ (d[k]||[]).forEach(function(L){ objetosConDoc(L).forEach(function(e){ delete e.o[e.c]; delete e.o[e.f]; }); }); });
   (d.campos||[]).forEach(function(c){
     Object.keys(c.animales||{}).forEach(function(k){ c.animales[k].foto=null; }); });
   return d;
@@ -3059,7 +3062,7 @@ function aplicaCopia(c){
   D.notas=d.notas||{};
   D.notasCampo=d.notasCampo||{};
   D.pend=d.pend?{trabajos:(d.pend.trabajos||[]),compras:(d.pend.compras||[])}:{trabajos:[],compras:[]};
-  D.ligas=d.ligas||[]; D.ligasSala=d.ligasSala||[];
+  D.ligas=d.ligas||[]; D.ligasSala=d.ligasSala||[]; D.ligasCampo=d.ligasCampo||[]; D.ligasPunt=d.ligasPunt||[];
   D.rec3d=d.rec3d||[]; D.rec3dDist=d.rec3dDist||[10,30,9,13,16]; D.rec3dProp=d.rec3dProp||[0,0,0,0,0,0]; D.rec3dD4=d.rec3dD4||[10,30,9,13]; D.rec3dD3=d.rec3dD3||[10,30,9]; D.rec3dModo=d.rec3dModo||'5'; D.formVistas=d.formVistas||{}; D.rec3dFotos=d.rec3dFotos||{}; D.rec2dFotos=d.rec2dFotos||{}; D.rec2dCfg=d.rec2dCfg||{Dist:[10,30,9,13,16],D4:[10,30,9,13],D3:[10,30,9],Prop:[0,0,0,0,0,0],Modo:'5'};
   if(d.puntosCol) D.puntosCol=d.puntosCol;
   if(d.gim) D.gim=d.gim;
@@ -4776,7 +4779,7 @@ function camInit(){
 var ELEG=null, ELEG_BACK=null;
 var ELEG_DEF={
   prohis:{t:'Progreso e Historial',o:['prohisS','prohisC']},
-  internas:{t:'Competiciones internas',o:['ligasS','ligasC']},
+  internas:{t:'Competiciones internas',o:['ligasS','ligasC','ligasN','ligasP']},
   cal:{t:'Calendarios',o:['calfta','calrfeta','calgaia']}
 };
 function pantallaElige(){
@@ -5072,7 +5075,9 @@ function docRef(b){
   var j=L.jornadas&&L.jornadas[Number(b.dataset.i)];
   return j?{o:j,p:'doc'}:null;
 }
-function ligasKey(){ return D.modo==='campo'?'ligas':'ligasSala'; }
+var LIGK=null;
+function ligasKey(){ var t=(D.modo==='campo')?C.tab:U.tab; return (LIGK&&t==='ligas')?LIGK:(D.modo==='campo'?'ligas':'ligasSala'); }
+function ligasTitulo(){ var k=ligasKey(); return k==='ligasSala'?'Ligas de sala':k==='ligasCampo'?'Ligas de campo':k==='ligasPunt'?'Ligas puntuales':'Ligas campo y sala'; }
 function LIGS(){ var k=ligasKey(); if(!D[k]) D[k]=[]; return D[k]; }
 function LST(){ return D.modo==='campo'?C:U; }
 /* en Sala no hay «puestos»: tandas y flechas por tanda */
@@ -6071,7 +6076,9 @@ function subGrupo(id){
    :id==='compint'?['🏅','Competiciones internas','ligas de sala y de campo','#3D7CC9']
    :id==='calendarios'?['📅','Calendarios','FTACYL, RFETA y GAIA','#E8833A']
    :id==='ligasS'?['🏅','Ligas de sala',(D.ligasSala||[]).length?(D.ligasSala.length+((D.ligasSala.length===1)?' liga':' ligas')):'jornadas y puntos','#3D7CC9']
-   :id==='ligasC'?['🏅','Ligas de campo',(D.ligas||[]).length?(D.ligas.length+((D.ligas.length===1)?' liga':' ligas')):'jornadas y puntos','#3D7CC9']
+   :id==='ligasC'?['🏅','Ligas campo y sala',(D.ligas||[]).length?(D.ligas.length+((D.ligas.length===1)?' liga':' ligas')):'jornadas y puntos','#3D7CC9']
+   :id==='ligasN'?['🏅','Ligas de campo',(D.ligasCampo||[]).length?(D.ligasCampo.length+((D.ligasCampo.length===1)?' liga':' ligas')):'jornadas y puntos','#3D7CC9']
+   :id==='ligasP'?['🏅','Ligas puntuales',(D.ligasPunt||[]).length?(D.ligasPunt.length+((D.ligasPunt.length===1)?' liga':' ligas')):'jornadas y puntos','#3D7CC9']
    :id==='calgaia'?['📅','Calendario GAIA','pruebas y citas de GAIA','#E8833A']
    :id==='calfta'?['<svg width="30" height="22" viewBox="0 0 40 28" aria-hidden="true" style="border-radius:3px;display:block"><rect width="40" height="28" fill="#fff"/><rect width="20" height="14" fill="#C8372D"/><rect x="20" y="14" width="20" height="14" fill="#C8372D"/><g fill="#E8B923"><rect x="5" y="5" width="10" height="7"/><rect x="5" y="2" width="2.4" height="3"/><rect x="8.8" y="2" width="2.4" height="3"/><rect x="12.6" y="2" width="2.4" height="3"/><rect x="8.5" y="8" width="3" height="4" fill="#C8372D"/></g><g fill="#E8B923"><rect x="25" y="19" width="10" height="7"/><rect x="25" y="16" width="2.4" height="3"/><rect x="28.8" y="16" width="2.4" height="3"/><rect x="32.6" y="16" width="2.4" height="3"/><rect x="28.5" y="22" width="3" height="4" fill="#C8372D"/></g><g fill="#7A2B8A"><ellipse cx="30" cy="8" rx="3" ry="4.2"/><circle cx="31" cy="3.2" r="2.2"/><path d="M28 11 q4 -1 4 -5" stroke="#7A2B8A" stroke-width="1.4" fill="none"/><path d="M32 6 l3 -2 M32 8 l3 2 M29 11 l-1.5 4 M31 11 l1.5 4" stroke="#7A2B8A" stroke-width="1.3" fill="none"/></g><g fill="#7A2B8A"><ellipse cx="10" cy="22" rx="3" ry="4.2"/><circle cx="11" cy="17.2" r="2.2"/><path d="M8 25 q4 -1 4 -5" stroke="#7A2B8A" stroke-width="1.4" fill="none"/><path d="M12 20 l3 -2 M12 22 l3 2 M9 25 l-1.5 4 M11 25 l1.5 4" stroke="#7A2B8A" stroke-width="1.3" fill="none"/></g></svg>','Calendario FTACYL','pruebas de Castilla y León 2026-27','#E8833A']
    :id==='calrfeta'?['🇪🇸','Calendario RFETA','campeonatos de España 2026-27','#E8833A']
@@ -6082,7 +6089,7 @@ function hubGrupo(g,acto){
   return menuInicio(GRUPOS[g].map(function(id){ var s=subGrupo(id); return [id,s[0],s[1],s[2],s[3],'']; }),acto);
 }
 function navTop(t){
-  return '<div class="navtop"><button class="volver" '+volverAttr(t,'tab')+'>◀ Volver</button><span class="ttl">'+(TITULOS[t]||'')+'</span>'+botonNuevaLiga(t)+'</div>';
+  return '<div class="navtop"><button class="volver" '+volverAttr(t,'tab')+'>◀ Volver</button><span class="ttl">'+(t==='ligas'?ligasTitulo():(TITULOS[t]||''))+'</span>'+botonNuevaLiga(t)+'</div>';
 }
 function pantallaInicio(){
   var a=arqActual(), tot=gimItems().length, hs=gimHechas(a), okg=gimOk(a), nom=nombreArq(a);
@@ -6112,7 +6119,7 @@ function menuInicio(M,acto){
 var TITULOSC={equipo:'Mi equipo',mas:'Más',recorrido:'Recorrido',puesto:'Puesto',clasif:'Torneos arqueros',arqueros:'Arqueros',objetivos:'Objetivos',histcampo:'Progreso e Historial',progreso:'Progreso e Historial',ligas:'Ligas',mapa:'Mapa',distancia:'Distancia',sitios:'Sitios',
   gimnasia:'Gimnasia',tecnicas:'Técnicas y Formación',material:'Material',pendientes:'Pendientes',copia:'Copias y claves'};
 function navTopC(t){
-  return '<div class="navtop"><button class="volver" '+volverAttr(t,'ctab')+'>◀ Volver</button><span class="ttl">'+(TITULOSC[t]||'')+'</span>'+botonNuevaLiga(t)+'</div>';
+  return '<div class="navtop"><button class="volver" '+volverAttr(t,'ctab')+'>◀ Volver</button><span class="ttl">'+(t==='ligas'?ligasTitulo():(TITULOSC[t]||''))+'</span>'+botonNuevaLiga(t)+'</div>';
 }
 function pantallaInicioCampo(){
   var r=recActual(), abierto=!!(r&&!r.cerrado), nrec=D.recorridos.length, nlig=(D.ligas||[]).length;
@@ -7181,8 +7188,9 @@ document.getElementById('app').addEventListener('click',function(ev){
   else if(a==='phaplica'){ var lista=PH.pts.map(phValor); PH.on=false; PH.ref=null; lista.forEach(function(v0){ shoot(v0); }); toast(lista.length+' flecha'+(lista.length===1?'':'s')+' anotada'+(lista.length===1?'':'s')); }
   else if(a==='calvolver'){ CAL_PAN=false; CAL.form=false; if(ELEG_BACK){ ELEG=ELEG_BACK; ELEG_BACK=null; } render(); window.scrollTo(0,0); }
   else if(a==='comun'||a==='elegsel'){ if(a==='elegsel'){ ELEG_BACK=ELEG; ELEG=null; } if(!D.modo) D.modo='sala';
-    if(v==='ligasS'){ D.modo='sala'; U.tab='ligas'; C.tab='inicio'; save(); }
-    else if(v==='ligasC'){ D.modo='campo'; C.tab='ligas'; U.tab='inicio'; save(); }
+    if(v==='ligasS'){ LIGK=null; D.modo='sala'; U.tab='ligas'; C.tab='inicio'; save(); }
+    else if(v==='ligasC'){ LIGK=null; D.modo='campo'; C.tab='ligas'; U.tab='inicio'; save(); }
+    else if(v==='ligasN'||v==='ligasP'){ LIGK=(v==='ligasN')?'ligasCampo':'ligasPunt'; D.modo='campo'; C.tab='ligas'; U.tab='inicio'; save(); }
     else if(v==='prohisS'){ D.modo='sala'; v=(U.ph==='historial')?'historial':'progreso'; U.ph=v; if(v==='historial'){ U.hVista='mejores'; U.hArq=null; U.hSoloInc=false; } U.tab=v; C.tab='inicio'; save(); }
     else if(v==='prohisC'){ D.modo='campo'; v=(C.ph==='histcampo')?'histcampo':'progreso'; C.ph=v; C.tab=v; U.tab='inicio'; save(); }
     else { U.tab=v; C.tab=v; }
