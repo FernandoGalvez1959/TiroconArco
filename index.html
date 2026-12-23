@@ -1464,7 +1464,7 @@ var STORE='arqueria:datos:v1';
 var WV=/;\s*wv\)/.test(navigator.userAgent||'');
 
 /* ---- ¿conserva este móvil lo que la app guarda? ---- */
-var APP_VER=140;   /* debe coincidir con el número de arquero-vNN en sw.js */
+var APP_VER=142;   /* debe coincidir con el número de arquero-vNN en sw.js */
 var ALM={ok:true,causa:'',persist:null,primera:0,aperturas:0,previa:0};
 var LIMITE_ALM=5242880;   /* caracteres que admite el navegador por página, más o menos */
 function pruebaAlmacen(){
@@ -5080,7 +5080,7 @@ function docRef(b){
 }
 var LIGK=null;
 function ligasKey(){ var t=(D.modo==='campo')?C.tab:U.tab; return (LIGK&&t==='ligas')?LIGK:(D.modo==='campo'?'ligas':'ligasSala'); }
-function ligasTitulo(){ var k=ligasKey(); return k==='ligasSala'?'Ligas de sala':k==='ligasCampo'?'Ligas de campo':k==='ligasPunt'?'Ligas puntuales':'Ligas mixtas (campo y sala)'; }
+function ligasTitulo(){ var k=ligasKey(); return k==='ligasSala'?'Ligas de sala':k==='ligasCampo'?'Ligas de campo':k==='ligasPunt'?'Ligas puntuales':'Ligas de campo, sala y mixtas'; }
 function LIGS(){ var k=ligasKey(); if(!D[k]) D[k]=[]; return D[k]; }
 function LST(){ return D.modo==='campo'?C:U; }
 /* en Sala no hay «puestos»: tandas y flechas por tanda */
@@ -5181,6 +5181,7 @@ function pantallaLigas(){
     +'<div class="field"><label>Nombre</label>'
     +'<input class="cinp" maxlength="40" data-liganom value="'+esc(L.nombre||'')+'"></div>'
     +'<div class="field"><label>Sitio</label>'+selLigaSitio('data-ligasitio',L.site==null?0:L.site)+'</div>'
+    +(ligasKey()!=='ligasPunt'?'<button class="ghost" data-act="ligapasa">Pasar esta liga a Ligas puntuales</button>':'')
     +'<button class="ghost" data-act="ligabor">Borrar esta liga</button></div>';
 
   h+='<div class="card"><div class="chead"><h2>Progreso</h2>'
@@ -6079,7 +6080,7 @@ function subGrupo(id){
    :id==='compint'?['🏅','Competiciones internas','ligas de sala y de campo','#3D7CC9']
    :id==='calendarios'?['📅','Calendarios','FTACYL, RFETA y GAIA','#E8833A']
    :id==='ligasS'?['🏅','Ligas de sala',(D.ligasSala||[]).length?(D.ligasSala.length+((D.ligasSala.length===1)?' liga':' ligas')):'jornadas y puntos','#3D7CC9']
-   :id==='ligasC'?['🏅','Ligas mixtas (campo y sala)',(D.ligas||[]).length?(D.ligas.length+((D.ligas.length===1)?' liga':' ligas')):'jornadas y puntos','#3D7CC9']
+   :id==='ligasC'?['🏅','Ligas de campo, sala y mixtas',(D.ligas||[]).length?(D.ligas.length+((D.ligas.length===1)?' liga':' ligas')):'jornadas y puntos','#3D7CC9']
    :id==='ligasN'?['🏅','Ligas de campo',(D.ligasCampo||[]).length?(D.ligasCampo.length+((D.ligasCampo.length===1)?' liga':' ligas')):'jornadas y puntos','#3D7CC9']
    :id==='ligasP'?['🏅','Ligas puntuales',(D.ligasPunt||[]).length?(D.ligasPunt.length+((D.ligasPunt.length===1)?' liga':' ligas')):'jornadas y puntos','#3D7CC9']
    :id==='calgaia'?['<img class="icologo" src="'+GAIA_LOGO+'" alt="">','Calendario GAIA','pruebas y citas de GAIA','#E8833A']
@@ -7552,6 +7553,12 @@ document.getElementById('app').addEventListener('click',function(ev){
   else if(a==='clabor'){
     if(b.dataset.ok!=='1'){ b.dataset.ok='1'; b.textContent='¿Seguro?'; return; }
     var Lcb=ligaActual(); if(Lcb&&Lcb.clasif){ Lcb.clasif.splice(Number(b.dataset.ci),1); save(); render(); } }
+  else if(a==='ligapasa'){
+    if(b.dataset.ok!=='1'){ b.dataset.ok='1'; b.textContent='¿Seguro? Pulsa otra vez para pasarla'; return; }
+    var Lp=ligaActual(); if(Lp){ var kp=ligasKey(); if(!D.ligasPunt) D.ligasPunt=[];
+      D.ligasPunt.push(Lp); D[kp]=D[kp].filter(function(x){ return x.id!==Lp.id; });
+      LST().liga=D[kp].length?D[kp][0].id:null; save(); render();
+      alert('Hecho: la liga «'+(Lp.nombre||'sin nombre')+'» ya está en Ligas puntuales.'); } }
   else if(a==='ligabor'){
     if(b.dataset.ok!=='1'){ b.dataset.ok='1'; b.textContent='¿Seguro? Se pierde entera'; return; }
     var Lb=ligaActual(); if(Lb){ var kb=ligasKey(); D[kb]=D[kb].filter(function(x){ return x.id!==Lb.id; });
