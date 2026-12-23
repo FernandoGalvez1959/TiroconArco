@@ -1462,7 +1462,7 @@ var STORE='arqueria:datos:v1';
 var WV=/;\s*wv\)/.test(navigator.userAgent||'');
 
 /* ---- ¿conserva este móvil lo que la app guarda? ---- */
-var APP_VER=136;   /* debe coincidir con el número de arquero-vNN en sw.js */
+var APP_VER=137;   /* debe coincidir con el número de arquero-vNN en sw.js */
 var ALM={ok:true,causa:'',persist:null,primera:0,aperturas:0,previa:0};
 var LIMITE_ALM=5242880;   /* caracteres que admite el navegador por página, más o menos */
 function pruebaAlmacen(){
@@ -4536,6 +4536,7 @@ var CAL_DEF={
  fta:{ver:'2026-11-29',ls:'arqueria:cal:v1',json:'calendario-FTACYL.json',titulo:'Calendario FTACYL 2026-2027',sub:'Castilla y León',fuente:'calendario oficial de la FTACYL 2026-2027 (ftacyl.es)',ev:CAL_FTA,sf:CAL_SINFECHA},
  rfeta:{ver:'2026-10-15',ls:'arqueria:cal:rfeta:v1',json:'calendario-rfeta.json',titulo:'Calendario RFETA 2026-2027',sub:'España',fuente:'calendario oficial de la RFETA 2026-2027, aprobado el 15/10/26 (federarco.es)',ev:[["rf1", "2027-01-22", "2027-01-24", "3d", "Campeonato de España de 3D + Arco Tradicional, Longbow y Desnudo en Sala", "Valdepeñas (Ciudad Real)", "RFETA"], ["rf2", "2027-01-30", "2027-01-31", "sala", "Campeonato de España para Deportistas con Discapacidad + Trofeo Arco y Salud en Sala (confirmar fecha)", "Lorca (Murcia)", "WA + RFETA"], ["rf3", "2027-02-04", "2027-02-07", "sala", "Campeonatos de España Arco Recurvo y Compuesto en Sala", "Lorca (Murcia)", "WA"], ["rf4", "2027-03-06", "2027-03-07", "3d", "I Gran Premio de España de 3D y Campo", "Tarazona (Zaragoza)", "WA - RFETA"], ["rf5", "2027-04-03", "2027-04-04", "aire", "I Gran Premio de España IBERDROLA de Tiro con Arco", "Andújar (Jaén)", "WA"], ["rf6", "2027-04-10", "2027-04-11", "otro", "Trofeo Nacional RFETA Run Archery", "Barcelona", "WA - RFETA"], ["rf7", "2027-04-24", "2027-04-25", "3d", "II Gran Premio de España de 3D y Campo", "Trillo (Guadalajara)", "WA - RFETA"], ["rf8", "2027-05-08", "2027-05-09", "aire", "I Gran Premio de España PROMESAS IBERDROLA (U21, U18 y U15)", "Madrid", "WA - RFETA"], ["rf9", "2027-05-14", "2027-05-16", "3d", "Campeonato de España de 3D", "Andújar (Jaén)", "WA - RFETA"], ["rf10", "2027-05-22", "2027-05-23", "aire", "II Gran Premio de España IBERDROLA de Tiro con Arco", "Madrid", "WA"], ["rf11", "2027-05-29", "2027-05-30", "aire", "Campeonato de España para Deportistas con Discapacidad + Trofeo Arco y Salud al Aire Libre", "Tarazona (Zaragoza)", "WA - RFETA"], ["rf12", "2027-06-04", "2027-06-06", "campo", "Campeonato de España de Campo", "Nájera (La Rioja)", "WA - RFETA"], ["rf13", "2027-06-12", "2027-06-13", "otro", "Campeonato de España de Clubes", "Madrid", "RFETA"], ["rf14", "2027-06-19", "2027-06-20", "aire", "Campeonato de España de Veteranos (todas las divisiones)", "Santurtzi (Vizcaya)", "WA - RFETA"], ["rf15", "2027-06-26", "2027-06-27", "aire", "II Gran Premio de España PROMESAS IBERDROLA (U21, U18 y U15) (confirmar fecha)", "Madrid", "WA - RFETA"], ["rf16", "2027-06-26", "2027-06-27", "otro", "Campeonato de España de Selecciones Autonómicas en Edad Escolar (CESA) y #PromesasRFETA (confirmar fecha)", "Madrid", "RFETA"], ["rf17", "2027-07-05", "2027-07-11", "aire", "Copa del Mundo Hyundai de Tiro con Arco", "Madrid", "WA"], ["rf18", "2027-07-17", "2027-07-18", "aire", "Campeonato de España IBERDROLA de Arco Tradicional, Longbow y Desnudo al Aire Libre", "Madrid", "WA - RFETA"], ["rf19", "2027-07-21", "2027-07-23", "aire", "Campeonato de España IBERDROLA de Edades (U21, U18 y U15)", "Madrid", "WA"], ["rf20", "2027-07-23", "2027-07-25", "aire", "Campeonato de España IBERDROLA Absoluto", "Madrid", "WA"]],sf:[]}
 };
+CAL_DEF.gaia={ver:'2026-12-23',ls:'arqueria:cal:gaia:v1',json:'calendario-GAIA.json',titulo:'Calendario GAIA',sub:'GAIA',fuente:'GAIA (todavía sin cargar; mientras tanto puedes añadir tus propias citas)',ev:[],sf:[]};
 var CAL_PAN=false;
 function calDatos(k){
   k=k||CAL_K; var d=CAL_DEF[k], base={ver:d.ver,titulo:d.titulo,eventos:d.ev,sinfecha:d.sf};
@@ -4677,7 +4678,7 @@ function phDibujaBase(){
 function pantallaFoto(){
   var inf=infoMod(modU());
   return '<div class="wrap"><div class="top"><span class="name">🎯 Puntuar en la diana</span><span style="margin-left:auto"></span>'
-    +'<span class="topbtns"><button class="swmodo" data-act="phcierra">✕ Cerrar</button></span></div>'
+    +'<span class="topbtns"><button class="swmodo" data-act="phcierra">← Volver</button></span></div>'
     +'<div class="card"><p class="stat" style="margin:0 0 8px">Diana de '+esc(inf.txt)+' · '+inf.dist+' m. <b>Toca en la diana dibujada el sitio donde ha entrado cada flecha.</b>'+(PH.tri?' Las tres dianas van en columna.':'')+'</p>'
     +'<input type="file" id="phfile" accept="image/*" style="display:none">'
     +'<div class="tecbar"><button class="mini" data-act="phelige">📷 '+(PH.ref?'Otra foto':'Ver mi foto al lado')+'</button>'
@@ -4742,7 +4743,7 @@ var CAM={on:false,stream:null,z:1,zmax:1,nativo:false,err:''};
 function camPara(){ try{ if(CAM.stream) CAM.stream.getTracks().forEach(function(t){ t.stop(); }); }catch(e){} CAM.stream=null; }
 function pantallaCam(){
   return '<div class="wrap"><div class="top"><span class="name">🔍 Cámara con zoom</span><span style="margin-left:auto"></span>'
-    +'<span class="topbtns"><button class="swmodo" data-act="camcierra">✕ Cerrar</button></span></div>'
+    +'<span class="topbtns"><button class="swmodo" data-act="camcierra">← Volver</button></span></div>'
     +'<div class="card">'+(CAM.err?'<p class="nota" style="margin:0 0 8px">'+esc(CAM.err)+'</p>':'')
     +'<div class="cambox"><video id="camv" autoplay playsinline muted></video></div>'
     +'<div class="camz"><button class="mini" data-act="camzoom" data-v="-1">−</button>'
@@ -4771,9 +4772,72 @@ function camInit(){
     v=document.getElementById('camv'); if(v) v.srcObject=st; camAplica();
   }).catch(function(){ CAM.err='No se ha podido abrir la cámara. Comprueba que le has dado permiso a la app para usarla.'; if(CAM.on) render(); });
 }
+/* ================= pantallas intermedias (un botón en inicio → dos o tres opciones) ================= */
+var ELEG=null, ELEG_BACK=null;
+var ELEG_DEF={
+  prohis:{t:'Progreso e Historial',o:['prohisS','prohisC']},
+  internas:{t:'Competiciones internas',o:['ligasS','ligasC']},
+  cal:{t:'Calendarios',o:['calfta','calrfeta','calgaia']}
+};
+function pantallaElige(){
+  var d=ELEG_DEF[ELEG];
+  return '<div class="wrap"><div class="top"><span class="name">'+d.t+'</span><span style="margin-left:auto"></span>'
+    +'<span class="topbtns"><button class="swmodo" data-act="elegvuelve">← Volver</button></span></div>'
+    +'<div style="height:10px"></div>'
+    +menuInicio(d.o.map(function(id){ var g=subGrupo(id); return [id,g[0],g[1],g[2],g[3],'']; }),'elegsel')+'</div>';
+}
+/* ================= COMPETICIONES OFICIALES ================= */
+var OF={pan:false,form:false,f:null,ed:null};
+function ofVacia(){ var a=arqActual(); return {nombre:'',fecha:hoyISO(),arq:a?a.id:'',arco:arcoOk(a&&a.arco),part:'',porArco:{},pGen:'',pArco:''}; }
+function ofOrd(n){ return (n===''||n==null)?'–':(n+'º'); }
+function ofTarjeta(x){
+  var a=arqPorId(x.arq), pa=ARCOS.filter(function(k){ return x.porArco&&x.porArco[k]; }).map(function(k){ return k+' '+x.porArco[k]; }).join(' · ');
+  return '<div class="card"><div class="chead"><h2>'+esc(x.nombre||'(sin nombre)')+'</h2><span>'+fecha(x.fecha)+'</span></div>'
+    +'<p class="stat" style="margin:0 0 4px">'+(a?esc(nombreArq(a))+' · ':'')+esc(x.arco||'')+'</p>'
+    +'<div class="legend"><div>Puesto general<b>'+ofOrd(x.pGen)+'</b>'+(x.part?'<small>de '+esc(x.part)+'</small>':'')+'</div>'
+    +'<div>Puesto en '+esc(x.arco||'mi arco')+'<b>'+ofOrd(x.pArco)+'</b>'+((x.porArco&&x.porArco[x.arco])?'<small>de '+esc(x.porArco[x.arco])+'</small>':'')+'</div></div>'
+    +'<p class="stat" style="margin:8px 0 0">Participantes: <b>'+esc(x.part===''||x.part==null?'–':x.part)+'</b>'+(pa?' ('+esc(pa)+')':'')+'</p>'
+    +'<div class="tecbar" style="margin-top:8px"><button class="mini" data-act="ofedita" data-id="'+x.id+'">✎ Editar</button>'
+    +'<button class="mini" data-act="ofborra" data-id="'+x.id+'">✕</button></div></div>';
+}
+function pantallaOficiales(){
+  var h='<div class="wrap"><div class="top"><span class="name">🏆 Competiciones oficiales</span><span style="margin-left:auto"></span>'
+    +'<span class="topbtns"><button class="swmodo" data-act="ofvuelve">← Volver</button></span></div><div style="height:10px"></div>';
+  if(OF.form&&OF.f){
+    var f=OF.f;
+    h+='<div class="card"><div class="chead"><h2>'+(OF.ed?'Editar competición':'Nueva competición')+'</h2></div>'
+      +'<div class="field"><label>Nombre</label><input data-of="nombre" maxlength="80" value="'+esc(f.nombre)+'"></div>'
+      +'<div class="field"><label>Fecha</label><input type="date" data-of="fecha" value="'+esc(f.fecha)+'"></div>'
+      +(D.arqueros.length>1?'<div class="field"><label>Arquero</label><select class="arq" data-of="arq">'+D.arqueros.map(function(a){ return '<option value="'+esc(a.id)+'"'+(a.id===f.arq?' selected':'')+'>'+esc(nombreArq(a))+'</option>'; }).join('')+'</select></div>':'')
+      +'<div class="field"><label>Mi tipo de arco</label><select class="arq" data-of="arco">'+ARCOS.map(function(k){ return '<option'+(k===f.arco?' selected':'')+'>'+k+'</option>'; }).join('')+'</select></div>'
+      +'<div class="field"><label>Participantes en total</label><input type="number" inputmode="numeric" min="0" data-of="part" value="'+esc(f.part)+'"></div>'
+      +'<p class="stat" style="margin:10px 0 4px"><b>Participantes por tipo de arco</b></p>'
+      +ARCOS.map(function(k){ return '<div class="field"><label>'+k+'</label><input type="number" inputmode="numeric" min="0" data-ofa="'+k+'" value="'+esc(f.porArco[k]==null?'':f.porArco[k])+'"></div>'; }).join('')
+      +'<div class="field"><label>Mi puesto en la general</label><input type="number" inputmode="numeric" min="1" data-of="pGen" value="'+esc(f.pGen)+'"></div>'
+      +'<div class="field"><label>Mi puesto en mi tipo de arco</label><input type="number" inputmode="numeric" min="1" data-of="pArco" value="'+esc(f.pArco)+'"></div>'
+      +'<button class="act" data-act="ofguarda" style="margin-top:10px">Guardar competición</button>'
+      +'<button class="ghost" data-act="ofcancela">Cancelar</button></div>';
+  } else {
+    h+='<button class="act" data-act="ofnueva" style="margin:0 0 12px">+ Nueva competición</button>';
+  }
+  var l=(D.compOf||[]).slice().sort(function(a,b){ return String(b.fecha).localeCompare(String(a.fecha)); });
+  if(!l.length&&!OF.form) h+='<div class="card"><p class="empty">Aún no has apuntado ninguna competición oficial.<br>Pulsa «Nueva competición» y anota el nombre, los participantes y tus puestos.</p></div>';
+  l.forEach(function(x){ h+=ofTarjeta(x); });
+  return h+'</div>';
+}
+function ofInit(){
+  var app=document.getElementById('app');
+  app.querySelectorAll('[data-of]').forEach(function(el){
+    el.addEventListener('input',function(){ if(OF.f) OF.f[el.dataset.of]=el.value; });
+    el.addEventListener('change',function(){ if(OF.f) OF.f[el.dataset.of]=el.value; });
+  });
+  app.querySelectorAll('[data-ofa]').forEach(function(el){
+    el.addEventListener('input',function(){ if(OF.f) OF.f.porArco[el.dataset.ofa]=el.value; });
+  });
+}
 function pantallaCalendario(){
-  return '<div class="wrap"><div class="top"><span class="name">'+(CAL_K==='rfeta'?'Calendario RFETA':'Calendario FTACYL')+'</span><span style="margin-left:auto"></span>'
-    +'<span class="topbtns"><button class="swmodo" data-act="calvolver">⌂ Inicio</button></span></div>'
+  return '<div class="wrap"><div class="top"><span class="name">'+esc(CAL_DEF[CAL_K].titulo.replace(/ \d{4}-\d{4}$/,''))+'</span><span style="margin-left:auto"></span>'
+    +'<span class="topbtns"><button class="swmodo" data-act="calvolver">← Volver</button></span></div>'
     +calendarioFtacyl()+'</div>';
 }
 function pantallaModo(){
@@ -4784,7 +4848,7 @@ function pantallaModo(){
     +'<circle cx="50" cy="50" r="10" fill="#F2C11B"/></svg>'
     +'<h2 class="titini">TIRO CON ARCO</h2>'
     +menuInicio([['sala','🎯','Tiro en sala','diana de anillos, 18 y 30 m · récords y clasificación','#F2C11B',''],['campo','🌲','Tiro en campo','recorridos 3D y 2D · patrulla y clasificación','#6FC38C','']],'modo').replace('class="inicio"','class="inicio apretado"')
-    +'<div class="comunes">'+menuInicio(['arqueros','objetivos','prohisS','prohisC','material','tecnicas','calfta','calrfeta','copia'].map(function(id){ var s=subGrupo(id); return [id,s[0],s[1],s[2],s[3],'']; }),'comun').replace('class="inicio"','class="inicio apretado"')+'</div>'
+    +'<div class="comunes">'+menuInicio(['arqueros','objetivos','prohis','tecnicas','compof','compint','material','calendarios','copia'].map(function(id){ var s=subGrupo(id); return [id,s[0],s[1],s[2],s[3],'']; }),'comun').replace('class="inicio"','class="inicio apretado"')+'</div>'
     +'<button class="nubelin" data-act="irnube">'
     +'<span class="bolita" style="background:'+estadoNube().c+'"></span>'+esc(estadoNube().largo)+'</button>'
     +'</div></div>';
@@ -5467,7 +5531,7 @@ function pantallaResumen(r){
       +(C.detRec===a.id?'Ocultar flechas':'Ver flechas')+'</button></div></div>';
     if(C.detRec===a.id) h+=detallePorPuesto(r,a);
   });
-  h+=tresBotones('rec')+'</div>';
+  h+=tresBotones('rec')+'<button class="ghost" data-act="borrarrecid" data-id="'+r.id+'" style="margin-top:6px">Borrar este recorrido</button></div>';
   var hs=hermanos(r);
   if(hs.length>1){
     var all=[]; hs.forEach(function(x){ clasifRec(x).forEach(function(a){ all.push({n:a.nombre,arco:a.arco,p:x.pat||1,t:totalArq(x,a.id),m:mediaArq(x,a.id)}); }); });
@@ -5988,10 +6052,10 @@ function selArq(){
 }
 
 /* ---- pantalla de inicio: un botón por apartado ---- */
-var TITULOS={equipo:'Mi equipo',mas:'Más',tirada:'Tirada',rec3d:'Recorrido 3D',rec2d:'Recorrido 2D',clasif:'Clasificación',arqueros:'Arqueros',progreso:'Progreso e Historial',historial:'Progreso e Historial',objetivos:'Objetivos',ligas:'Ligas',sitios:'Sitios',
+var TITULOS={equipo:'Mi equipo',mas:'Más',tirada:'Tirada',rec3d:'Recorrido 3D',rec2d:'Recorrido 2D',clasif:'Torneos arqueros',arqueros:'Arqueros',progreso:'Progreso e Historial',historial:'Progreso e Historial',objetivos:'Objetivos',ligas:'Ligas',sitios:'Sitios',
   gimnasia:'Gimnasia',tecnicas:'Técnicas y Formación',material:'Material',pendientes:'Pendientes',copia:'Copias y claves'};
 function botonNuevaLiga(t){ return t==='ligas'?'<button class="navnuevo" data-act="ligaadd">+ Nueva liga</button>':''; }
-var COMUNES=['arqueros','objetivos','material','tecnicas','pendientes','copia','progreso','historial','histcampo'], desdeMenu=false;
+var COMUNES=['arqueros','objetivos','material','tecnicas','pendientes','copia','progreso','historial','histcampo','ligas'], desdeMenu=false;
 function padreDe(t){ return 'inicio'; }
 function volverAttr(t,acto){ return (desdeMenu&&COMUNES.indexOf(t)>=0)?'data-act="ini0"':'data-act="'+acto+'" data-v="inicio"'; }
 function pendHechos(){ return ((D.pend&&D.pend.trabajos)||[]).concat((D.pend&&D.pend.compras)||[]).filter(function(x){ return x&&!x.ok; }).length; }
@@ -6002,6 +6066,13 @@ function subGrupo(id){
    :id==='prohisC'?['📈','Progreso e Historial Campo','cómo mejoras · '+D.recorridos.length+(D.recorridos.length===1?' recorrido':' recorridos'),'#3D7CC9']
    :id==='material'?['🎒','Material','listas de Otero y Deva, fichas y fotos','#E8833A']
    :id==='tecnicas'?['📝','Técnicas y Formación',fSub(),'#E8833A']
+   :id==='prohis'?['📈','Progreso e Historial','cómo mejoras · sala y campo','#3D7CC9']
+   :id==='compof'?['🏆','Competiciones oficiales',(D.compOf||[]).length?(D.compOf.length+(D.compOf.length===1?' registrada':' registradas')):'tus puestos en competiciones','#F2C11B']
+   :id==='compint'?['🏅','Competiciones internas','ligas de sala y de campo','#3D7CC9']
+   :id==='calendarios'?['📅','Calendarios','FTACYL, RFETA y GAIA','#E8833A']
+   :id==='ligasS'?['🏅','Ligas de sala',(D.ligasSala||[]).length?(D.ligasSala.length+((D.ligasSala.length===1)?' liga':' ligas')):'jornadas y puntos','#3D7CC9']
+   :id==='ligasC'?['🏅','Ligas de campo',(D.ligas||[]).length?(D.ligas.length+((D.ligas.length===1)?' liga':' ligas')):'jornadas y puntos','#3D7CC9']
+   :id==='calgaia'?['📅','Calendario GAIA','pruebas y citas de GAIA','#E8833A']
    :id==='calfta'?['<svg width="30" height="22" viewBox="0 0 40 28" aria-hidden="true" style="border-radius:3px;display:block"><rect width="40" height="28" fill="#fff"/><rect width="20" height="14" fill="#C8372D"/><rect x="20" y="14" width="20" height="14" fill="#C8372D"/><g fill="#E8B923"><rect x="5" y="5" width="10" height="7"/><rect x="5" y="2" width="2.4" height="3"/><rect x="8.8" y="2" width="2.4" height="3"/><rect x="12.6" y="2" width="2.4" height="3"/><rect x="8.5" y="8" width="3" height="4" fill="#C8372D"/></g><g fill="#E8B923"><rect x="25" y="19" width="10" height="7"/><rect x="25" y="16" width="2.4" height="3"/><rect x="28.8" y="16" width="2.4" height="3"/><rect x="32.6" y="16" width="2.4" height="3"/><rect x="28.5" y="22" width="3" height="4" fill="#C8372D"/></g><g fill="#7A2B8A"><ellipse cx="30" cy="8" rx="3" ry="4.2"/><circle cx="31" cy="3.2" r="2.2"/><path d="M28 11 q4 -1 4 -5" stroke="#7A2B8A" stroke-width="1.4" fill="none"/><path d="M32 6 l3 -2 M32 8 l3 2 M29 11 l-1.5 4 M31 11 l1.5 4" stroke="#7A2B8A" stroke-width="1.3" fill="none"/></g><g fill="#7A2B8A"><ellipse cx="10" cy="22" rx="3" ry="4.2"/><circle cx="11" cy="17.2" r="2.2"/><path d="M8 25 q4 -1 4 -5" stroke="#7A2B8A" stroke-width="1.4" fill="none"/><path d="M12 20 l3 -2 M12 22 l3 2 M9 25 l-1.5 4 M11 25 l1.5 4" stroke="#7A2B8A" stroke-width="1.3" fill="none"/></g></svg>','Calendario FTACYL','pruebas de Castilla y León 2026-27','#E8833A']
    :id==='calrfeta'?['🇪🇸','Calendario RFETA','campeonatos de España 2026-27','#E8833A']
    :id==='pendientes'?['✅','Pendientes',pendHechos()?pendHechos()+' por hacer':'nada pendiente','#A98BE0']
@@ -6011,7 +6082,7 @@ function hubGrupo(g,acto){
   return menuInicio(GRUPOS[g].map(function(id){ var s=subGrupo(id); return [id,s[0],s[1],s[2],s[3],'']; }),acto);
 }
 function navTop(t){
-  return '<div class="navtop"><button class="volver" '+volverAttr(t,'tab')+'>◀ Inicio</button><span class="ttl">'+(TITULOS[t]||'')+'</span>'+botonNuevaLiga(t)+'</div>';
+  return '<div class="navtop"><button class="volver" '+volverAttr(t,'tab')+'>◀ Volver</button><span class="ttl">'+(TITULOS[t]||'')+'</span>'+botonNuevaLiga(t)+'</div>';
 }
 function pantallaInicio(){
   var a=arqActual(), tot=gimItems().length, hs=gimHechas(a), okg=gimOk(a), nom=nombreArq(a);
@@ -6026,8 +6097,7 @@ function pantallaInicio(){
     ['tirada','🎯','Tirada','anota las flechas o solo el total','#F2C11B','',true],
     ['rec3d','🦌','Recorrido 3D',r3sub,'#F2C11B',''],
     ['rec2d','🖼️','Recorrido 2D',r2sub,'#F2C11B',''],
-    ['clasif','🏆','Clasificación','quién va ganando','#3D7CC9',''],
-    ['ligas','🏅','Ligas',nlig?nlig+(nlig===1?' liga':' ligas'):'jornadas y puntos','#3D7CC9',''],
+    ['clasif','🏆','Torneos arqueros','quién va ganando','#3D7CC9',''],
     ['sitios','📍','Sitios','los nombres de tus sitios','#6FC38C','']];
   return avisoCopia()+menuInicio(M,'tab');
 }
@@ -6039,10 +6109,10 @@ function menuInicio(M,acto){
   }).join('')+'</div>';
 }
 /* ---- menú de inicio de Campo ---- */
-var TITULOSC={equipo:'Mi equipo',mas:'Más',recorrido:'Recorrido',puesto:'Puesto',clasif:'Clasificación',arqueros:'Arqueros',objetivos:'Objetivos',histcampo:'Progreso e Historial',progreso:'Progreso e Historial',ligas:'Ligas',mapa:'Mapa',distancia:'Distancia',sitios:'Sitios',
+var TITULOSC={equipo:'Mi equipo',mas:'Más',recorrido:'Recorrido',puesto:'Puesto',clasif:'Torneos arqueros',arqueros:'Arqueros',objetivos:'Objetivos',histcampo:'Progreso e Historial',progreso:'Progreso e Historial',ligas:'Ligas',mapa:'Mapa',distancia:'Distancia',sitios:'Sitios',
   gimnasia:'Gimnasia',tecnicas:'Técnicas y Formación',material:'Material',pendientes:'Pendientes',copia:'Copias y claves'};
 function navTopC(t){
-  return '<div class="navtop"><button class="volver" '+volverAttr(t,'ctab')+'>◀ Inicio</button><span class="ttl">'+(TITULOSC[t]||'')+'</span>'+botonNuevaLiga(t)+'</div>';
+  return '<div class="navtop"><button class="volver" '+volverAttr(t,'ctab')+'>◀ Volver</button><span class="ttl">'+(TITULOSC[t]||'')+'</span>'+botonNuevaLiga(t)+'</div>';
 }
 function pantallaInicioCampo(){
   var r=recActual(), abierto=!!(r&&!r.cerrado), nrec=D.recorridos.length, nlig=(D.ligas||[]).length;
@@ -6055,8 +6125,7 @@ function pantallaInicioCampo(){
     ['gimnasia','🤸','Gimnasia',gsub,'#E8833A',(n&&req.length)?(falta.length?'mal':'bien'):''],
     ['recorrido','🥾','Recorrido',abierto?'en marcha · puesto '+(C.idx+1)+' de '+r.puestos:'empezar un recorrido nuevo','#F2C11B','',true],
     ['puesto','🎯','Puesto',abierto?'anota los tiros del puesto '+(C.idx+1):'abre antes un recorrido','#F2C11B',''],
-    ['clasif','🏆','Clasificación',nrec?'resumen y quién va ganando':'aún sin recorridos','#3D7CC9',''],
-    ['ligas','🏅','Ligas',nlig?nlig+(nlig===1?' liga':' ligas'):'jornadas y puntos','#3D7CC9',''],
+    ['clasif','🏆','Torneos arqueros',nrec?'resumen y quién va ganando':'aún sin recorridos','#3D7CC9',''],
     ['sitios','📍','Sitios','los nombres de tus campos','#6FC38C',''],
     ['mapa','🗺️','Mapa','tus puestos y cómo llegar','#6FC38C',''],
     ['distancia','📏','Distancia','medir con la cámara','#6FC38C','']];
@@ -6404,7 +6473,8 @@ function clasifR3HTML(gr){
       h+='<div class="rec"><div class="pos" data-p="'+(i+1)+'">'+(i+1)+'</div>'
         +(a.foto?'<img class="avatarmini" src="'+fotoURL(a)+'" alt="">':'')
         +'<div class="lbl">'+esc(nombreArq(a))+'<small>'+dec(r3Media(r))+' por flecha · de '+r3Max(r)+(r3Completo(r)?'':' · incompleto')+'</small></div>'
-        +'<div class="v"><b>'+r3Total(r)+'</b></div></div>';
+        +'<div class="v"><b>'+r3Total(r)+'</b></div>'
+        +'<button class="mini" data-act="r3borrar" data-id="'+r.id+'" aria-label="Borrar este recorrido" style="margin-left:8px">✕</button></div>';
     });
     h+='</div>';
   });
@@ -6518,6 +6588,8 @@ function render(){
   if(D.modo!=='campo'){ MD.vista=false; escuchaSensor(false); cierraCamara(); C.camOn=false; geoOff(); }
   if(CAM.on){ document.getElementById('app').innerHTML=pantallaCam(); camInit(); return; }
   if(PH.on){ document.getElementById('app').innerHTML=pantallaFoto(); phInit(); return; }
+  if(OF.pan){ document.getElementById('app').innerHTML=pantallaOficiales(); ofInit(); return; }
+  if(ELEG){ document.getElementById('app').innerHTML=pantallaElige(); return; }
   if(CAL_PAN){ document.getElementById('app').innerHTML=pantallaCalendario(); return; }
   if(eligiendo || !D.modo){ document.getElementById('app').innerHTML=pantallaModo(); return; }
   if(D.modo==='campo'){ renderCampo(); return; }
@@ -6662,7 +6734,8 @@ function render(){
           +(a.foto?'<img class="avatarmini" src="'+fotoURL(a)+'" alt="">':'')
           +'<div class="lbl">'+esc(nombreArq(a))
           +'<small>'+dec(media(s))+' por flecha · '+contText(s)+'</small></div>'
-          +'<div class="v"><b>'+total(s)+'</b></div></div>';
+          +'<div class="v"><b>'+total(s)+'</b></div>'
+          +'<button class="mini" data-act="borrarT" data-id="'+s.id+'" aria-label="Borrar esta tirada" style="margin-left:8px">✕</button></div>';
       });
       h+=tresBotones('grupo:'+gp.clave)+'</div>';
     });
@@ -7052,7 +7125,7 @@ document.getElementById('app').addEventListener('click',function(ev){
   else if(a==='ponpin'){ abreLock('nuevo'); }
   else if(a==='cambiapin'){ abreLock('nuevo'); }
   else if(a==='quitapin'){ abreLock('quitar'); }
-  else if(a==='cambiamodo'){ desdeMenu=false; eligiendo=true; render(); window.scrollTo(0,0); }
+  else if(a==='cambiamodo'){ desdeMenu=false; eligiendo=true; ELEG=null; ELEG_BACK=null; render(); window.scrollTo(0,0); }
   else if(a==='calprev'){ CAL.m=new Date(CAL.m.getFullYear(),CAL.m.getMonth()-1,1); CAL.sel=null; render(); }
   else if(a==='calnext'){ CAL.m=new Date(CAL.m.getFullYear(),CAL.m.getMonth()+1,1); CAL.sel=null; render(); }
   else if(a==='calupd'){ calActualiza(true); }
@@ -7068,7 +7141,30 @@ document.getElementById('app').addEventListener('click',function(ev){
     if(!cn.trim()||!c1){ toast('Escribe qué es y la fecha.'); }
     else { if(c2&&c2<c1) c2=c1; calD().propios.push({id:'p'+uid(),f1:c1,f2:c2||c1,n:cn.trim(),l:cl.trim(),cal:CAL_K}); CAL.form=false; var fz2=calFecha(c1); CAL.m=new Date(fz2.getFullYear(),fz2.getMonth(),1); CAL.sel=c1; save(); render(); } }
   else if(a==='caldel'){ var c3=calD(), id3=b.dataset.id; c3.propios=c3.propios.filter(function(e){ return e.id!==id3; }); delete c3.voy[id3]; save(); render(); }
-  else if(a==='comun'&&(v==='calfta'||v==='calrfeta')){ CAL_K=(v==='calrfeta')?'rfeta':'fta'; CAL_PAN=true; CAL.sel=null; CAL.form=false; render(); window.scrollTo(0,0); }
+  else if(a==='comun'&&(v==='prohis'||v==='compint'||v==='calendarios')){ ELEG=(v==='calendarios')?'cal':(v==='compint')?'internas':v; ELEG_BACK=null; render(); window.scrollTo(0,0); }
+  else if(a==='comun'&&v==='compof'){ OF.pan=true; OF.form=false; OF.f=null; OF.ed=null; render(); window.scrollTo(0,0); }
+  else if(a==='elegvuelve'){ ELEG=null; ELEG_BACK=null; render(); window.scrollTo(0,0); }
+  else if(a==='elegsel'&&/^cal(fta|rfeta|gaia)$/.test(v)){ ELEG_BACK=ELEG; ELEG=null; CAL_K=(v==='calrfeta')?'rfeta':(v==='calgaia')?'gaia':'fta'; CAL_PAN=true; CAL.sel=null; CAL.form=false; render(); window.scrollTo(0,0); }
+  else if(a==='ofvuelve'){ OF.pan=false; OF.form=false; render(); window.scrollTo(0,0); }
+  else if(a==='ofnueva'){ OF.form=true; OF.ed=null; OF.f=ofVacia(); render(); }
+  else if(a==='ofcancela'){ OF.form=false; OF.f=null; OF.ed=null; render(); }
+  else if(a==='ofedita'){ var xo=(D.compOf||[]).filter(function(x){ return x.id===b.dataset.id; })[0]; if(xo){ OF.f=JSON.parse(JSON.stringify(xo)); if(!OF.f.porArco) OF.f.porArco={}; OF.ed=xo.id; OF.form=true; render(); window.scrollTo(0,0); } }
+  else if(a==='ofguarda'){
+    var fo=OF.f; if(!fo) return;
+    if(!String(fo.nombre).trim()){ toast('Escribe el nombre de la competición'); return; }
+    var num=function(x){ return (x===''||x==null||isNaN(Number(x)))?'':Number(x); };
+    var rec={id:OF.ed||uid(),nombre:String(fo.nombre).trim(),fecha:fo.fecha||hoyISO(),arq:fo.arq,arco:arcoOk(fo.arco),part:num(fo.part),porArco:{},pGen:num(fo.pGen),pArco:num(fo.pArco)};
+    ARCOS.forEach(function(k){ var n2=num(fo.porArco&&fo.porArco[k]); if(n2!=='') rec.porArco[k]=n2; });
+    if(!D.compOf) D.compOf=[];
+    var ix=-1; D.compOf.forEach(function(x,i){ if(x.id===rec.id) ix=i; });
+    if(ix>=0) D.compOf[ix]=rec; else D.compOf.push(rec);
+    OF.form=false; OF.f=null; OF.ed=null; save(); render(); toast('Competición guardada'); }
+  else if(a==='ofborra'){
+    if(b.dataset.ok!=='1'){ b.dataset.ok='1'; b.textContent='¿Borrar?'; return; }
+    D.compOf=(D.compOf||[]).filter(function(x){ return x.id!==b.dataset.id; }); save(); render(); }
+  else if(a==='borrarT'){
+    if(b.dataset.ok!=='1'){ b.dataset.ok='1'; b.textContent='¿Borrar?'; return; }
+    D.sessions=D.sessions.filter(function(x){ return x.id!==b.dataset.id; }); save(); render(); }
   else if(a==='camabre'){ CAM.on=true; CAM.z=1; CAM.err=''; render(); window.scrollTo(0,0); }
   else if(a==='camcierra'){ CAM.on=false; camPara(); render(); }
   else if(a==='camzoom'){ var mn=Number((document.getElementById('camr')||{}).min)||1, mx=Number((document.getElementById('camr')||{}).max)||8; CAM.z=Math.min(mx,Math.max(mn,Math.round((CAM.z+Number(v)*0.5)*10)/10)); camAplica(); }
@@ -7083,13 +7179,15 @@ document.getElementById('app').addEventListener('click',function(ev){
   else if(a==='phquita'){ PH.pts.pop(); phRefresca(); }
   else if(a==='phalt'){ var pq=PH.pts[Number(b.dataset.i)]; if(pq){ pq.sw=!pq.sw; phRefresca(); } }
   else if(a==='phaplica'){ var lista=PH.pts.map(phValor); PH.on=false; PH.ref=null; lista.forEach(function(v0){ shoot(v0); }); toast(lista.length+' flecha'+(lista.length===1?'':'s')+' anotada'+(lista.length===1?'':'s')); }
-  else if(a==='calvolver'){ CAL_PAN=false; CAL.form=false; render(); window.scrollTo(0,0); }
-  else if(a==='comun'){ if(!D.modo) D.modo='sala';
-    if(v==='prohisS'){ D.modo='sala'; v=(U.ph==='historial')?'historial':'progreso'; U.ph=v; if(v==='historial'){ U.hVista='mejores'; U.hArq=null; U.hSoloInc=false; } U.tab=v; C.tab='inicio'; save(); }
+  else if(a==='calvolver'){ CAL_PAN=false; CAL.form=false; if(ELEG_BACK){ ELEG=ELEG_BACK; ELEG_BACK=null; } render(); window.scrollTo(0,0); }
+  else if(a==='comun'||a==='elegsel'){ if(a==='elegsel'){ ELEG_BACK=ELEG; ELEG=null; } if(!D.modo) D.modo='sala';
+    if(v==='ligasS'){ D.modo='sala'; U.tab='ligas'; C.tab='inicio'; save(); }
+    else if(v==='ligasC'){ D.modo='campo'; C.tab='ligas'; U.tab='inicio'; save(); }
+    else if(v==='prohisS'){ D.modo='sala'; v=(U.ph==='historial')?'historial':'progreso'; U.ph=v; if(v==='historial'){ U.hVista='mejores'; U.hArq=null; U.hSoloInc=false; } U.tab=v; C.tab='inicio'; save(); }
     else if(v==='prohisC'){ D.modo='campo'; v=(C.ph==='histcampo')?'histcampo':'progreso'; C.ph=v; C.tab=v; U.tab='inicio'; save(); }
     else { U.tab=v; C.tab=v; }
     C.abierto=null; desdeMenu=true; eligiendo=false; SES.pon('elegido',1); render(); window.scrollTo(0,0); }
-  else if(a==='ini0'){ desdeMenu=false; U.tab='inicio'; C.tab='inicio'; eligiendo=true; render(); window.scrollTo(0,0); }
+  else if(a==='ini0'){ desdeMenu=false; U.tab='inicio'; C.tab='inicio'; eligiendo=true; if(ELEG_BACK){ ELEG=ELEG_BACK; ELEG_BACK=null; } render(); window.scrollTo(0,0); }
   else if(a==='modo'){ desdeMenu=false; D.modo=v; if(v==='campo') C.tab='inicio'; else U.tab='inicio'; eligiendo=false;
     SES.pon('elegido',1); save(); render(); }
   else if(a==='ctab'){ if(v==='prohis') v=(C.ph==='histcampo')?'histcampo':'progreso'; if(v==='progreso'||v==='histcampo') C.ph=v; C.tab=v; C.abierto=null; render(); }
@@ -7766,7 +7864,7 @@ if(reanuda){
 }
 eligiendo = !(reanuda && SES.lee('elegido') && D.modo);
 render();
-setTimeout(function(){ try{ calActualiza(false,'fta'); calActualiza(false,'rfeta'); }catch(e){} },2000);
+setTimeout(function(){ try{ calActualiza(false,'fta'); calActualiza(false,'rfeta'); calActualiza(false,'gaia'); }catch(e){} },2000);
 if(hayPin() && pideAlArrancar()) abreLock('');
 setTimeout(function(){ compruebaNube(); vivoOn(); },1200);
 if(C.recienLigada){ toast('Nube configurada con el enlace. Trayendo tus datos…'); C.recienLigada=false; }
