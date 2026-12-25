@@ -1474,7 +1474,7 @@ var STORE='arqueria:datos:v1';
 var WV=/;\s*wv\)/.test(navigator.userAgent||'');
 
 /* ---- ¿conserva este móvil lo que la app guarda? ---- */
-var APP_VER=143;   /* debe coincidir con el número de arquero-vNN en sw.js */
+var APP_VER=144;   /* debe coincidir con el número de arquero-vNN en sw.js */
 var ALM={ok:true,causa:'',persist:null,primera:0,aperturas:0,previa:0};
 var LIMITE_ALM=5242880;   /* caracteres que admite el navegador por página, más o menos */
 function pruebaAlmacen(){
@@ -5995,6 +5995,8 @@ function fichasTec(){
     :fichas('tecnicas','Mis apuntes','Tus apuntes: correcciones, sensaciones, entrenamientos.','Título',0));
 }
 var MF={pan:false,i:null};
+function mfAjusta(){ var t=document.querySelector('textarea[data-fichatxt][data-l=material]'); if(!t) return;
+  t.style.overflow='hidden'; t.style.resize='none'; t.style.height='auto'; t.style.height=Math.max(120,t.scrollHeight+4)+'px'; }
 function fichasMat(){
   var arr=D.material||[];
   var h='<div class="card"><div class="chead"><h2>Arcos y flechas</h2><span>'+arr.length+'</span></div>'
@@ -6648,7 +6650,7 @@ function render(){
   if(CAM.on){ document.getElementById('app').innerHTML=pantallaCam(); camInit(); return; }
   if(PH.on){ document.getElementById('app').innerHTML=pantallaFoto(); phInit(); return; }
   if(OF.pan){ document.getElementById('app').innerHTML=pantallaOficiales(); ofInit(); return; }
-  if(MF.pan){ document.getElementById('app').innerHTML=pantallaFichaMat(); return; }
+  if(MF.pan){ document.getElementById('app').innerHTML=pantallaFichaMat(); mfAjusta(); return; }
   if(ELEG){ document.getElementById('app').innerHTML=pantallaElige(); return; }
   if(CAL_PAN){ document.getElementById('app').innerHTML=pantallaCalendario(); return; }
   if(eligiendo || !D.modo){ document.getElementById('app').innerHTML=pantallaModo(); return; }
@@ -7713,7 +7715,7 @@ document.getElementById('app').addEventListener('input',function(ev){
     if(!X2.patrulla[k2]) X2.patrulla[k2]={nombre:'',arco:ARCOS[0]};
     X2.patrulla[k2].nombre=t.value; }
   else if(t.dataset.fichatit!=null){ D[t.dataset.l][Number(t.dataset.fichatit)].titulo=t.value; save(); }
-  else if(t.dataset.fichatxt!=null){ D[t.dataset.l][Number(t.dataset.fichatxt)].texto=t.value; save(); }
+  else if(t.dataset.fichatxt!=null){ D[t.dataset.l][Number(t.dataset.fichatxt)].texto=t.value; save(); if(MF.pan) mfAjusta(); }
   else if(t.hasAttribute&&t.hasAttribute('data-obs')){ draft().obs=t.value; save(); }
   else if(t.dataset.nota!=null){ D.notas[t.dataset.nota]=t.value; save(); }
   else if(t.hasAttribute&&t.hasAttribute('data-obsrec')){ var rr2=recActual(); if(rr2){ rr2.obs=t.value; save(); } }
