@@ -174,7 +174,17 @@ table.grid tr td:last-child{border-radius:0 6px 6px 0;}
 .wrap{--ac:#F2C11B;--acbg:rgba(242,193,27,.15);}
 .wrap[data-t=clasif],.wrap[data-t=progreso],.wrap[data-t=historial]{--ac:#3D7CC9;--acbg:rgba(61,124,201,.22);}
 .wrap[data-t=arqueros],.wrap[data-t=sitios]{--ac:#6FC38C;--acbg:rgba(111,195,140,.17);}
-.wrap[data-t=gimnasia],.wrap[data-t=tecnicas],.wrap[data-t=material]{--ac:#E8833A;--acbg:rgba(232,131,58,.18);}
+.wrap[data-t=gimnasia],.wrap[data-t=tecnicas]{--ac:#E8833A;--acbg:rgba(232,131,58,.18);}
+.wrap[data-t=material]{--ac:#2FB6A3;--acbg:rgba(47,182,163,.17);--gold:#2FB6A3;}
+.wrap[data-t=material] .card:nth-of-type(4n+2)>.chead:first-child{--ac:#5AA2F0;--acbg:rgba(90,162,240,.18);}
+.wrap[data-t=material] .card:nth-of-type(4n+3)>.chead:first-child{--ac:#8FCB6B;--acbg:rgba(143,203,107,.16);}
+.wrap[data-t=material] .card:nth-of-type(4n)>.chead:first-child{--ac:#B28DE8;--acbg:rgba(178,141,232,.18);}
+.wrap[data-t=material] .tick[data-on="1"]{color:#06201C;}
+.wrap[data-t=material] .segmat+.card>.chead:first-child{--ac:#2FB6A3;--acbg:rgba(47,182,163,.17);}
+.segmat button:last-child{flex:1.7;}.segmat button:last-child b{font-size:14px;white-space:nowrap;}
+.mfbtn{display:flex;align-items:center;gap:10px;width:100%;margin:0 0 8px;padding:14px;border-radius:12px;background:var(--panel);border:0;box-shadow:inset 0 0 0 1px var(--line);border-left:6px solid #2FB6A3;color:var(--ink);font-size:16px;font-weight:700;text-align:left;cursor:pointer;}
+.mfbtn .tt{flex:1;min-width:0;overflow-wrap:anywhere;}.mfbtn .tt i{color:var(--dim);font-weight:400;}
+.mfbtn small{color:var(--dim);font-weight:500;font-size:12px;}.mfbtn .fl{color:#2FB6A3;font-size:20px;}
 .wrap[data-t=pendientes],.wrap[data-t=copia]{--ac:#A98BE0;--acbg:rgba(169,139,224,.20);}
 .wrap[data-t=copia] .card:nth-of-type(4n+2)>.chead:first-child{--ac:#3D7CC9;--acbg:rgba(61,124,201,.22);}
 .wrap[data-t=copia] .card:nth-of-type(4n+3)>.chead:first-child{--ac:#6FC38C;--acbg:rgba(111,195,140,.17);}
@@ -1464,7 +1474,7 @@ var STORE='arqueria:datos:v1';
 var WV=/;\s*wv\)/.test(navigator.userAgent||'');
 
 /* ---- ¿conserva este móvil lo que la app guarda? ---- */
-var APP_VER=142;   /* debe coincidir con el número de arquero-vNN en sw.js */
+var APP_VER=143;   /* debe coincidir con el número de arquero-vNN en sw.js */
 var ALM={ok:true,causa:'',persist:null,primera:0,aperturas:0,previa:0};
 var LIMITE_ALM=5242880;   /* caracteres que admite el navegador por página, más o menos */
 function pruebaAlmacen(){
@@ -1870,6 +1880,7 @@ var D={v:4,modo:'',arqueros:[],sites:['Sitio 1','Sitio 2','Sitio 3','Sitio 4'],f
   if(p.mat&&p.mat.length) D.mat=p.mat;
   if(p.matCampo&&p.matCampo.length) D.matCampo=p.matCampo;
   if(p.matDeva&&p.matDeva.length) D.matDeva=p.matDeva;
+  if(p.matNombres) D.matNombres=p.matNombres;
   if(p.check) D.check=p.check;
   if(p.extras) D.extras=p.extras;
   if(p.campos&&p.campos.length===4) D.campos=p.campos;
@@ -2076,7 +2087,7 @@ function aplicaNube(rem){
    del último cambio (ts). Solo se sube lo que cambia, y los demás móviles se enteran escuchando «ts». */
 var NO_SYNC={sync:1,ts:1,modo:1,pin:1,campos:1};
 var NOMBRES_PARTES={arqueros:'arqueros',sessions:'tiradas de sala',recorridos:'recorridos',drafts:'tarjetas en curso',
-  tecnicas:'técnicas',material:'fichas de material',mat:'Material Otero',matCampo:'Material Campo',matDeva:'Material Deva',pend:'pendientes',ligas:'ligas de campo',ligasSala:'ligas de sala',rec3d:'recorridos 3D de sala',rec3dDist:'distancias del recorrido 3D',formVistas:'lecciones vistas',rec3dFotos:'fotos de puestos 3D',rec2dCfg:'distancias del recorrido 2D',rec2dFotos:'fotos de puestos 2D',rec3dProp:'distancias propias del 3D',rec3dD4:'distancias de 4 puestos del 3D',rec3dD3:'distancias de 3 puestos del 3D',rec3dModo:'opción de distancias del 3D',
+  tecnicas:'técnicas',material:'fichas de material',mat:'Material Otero',matCampo:'Material Campo',matDeva:'Material Deva',matNombres:'nombres de las listas de material',pend:'pendientes',ligas:'ligas de campo',ligasSala:'ligas de sala',rec3d:'recorridos 3D de sala',rec3dDist:'distancias del recorrido 3D',formVistas:'lecciones vistas',rec3dFotos:'fotos de puestos 3D',rec2dCfg:'distancias del recorrido 2D',rec2dFotos:'fotos de puestos 2D',rec3dProp:'distancias propias del 3D',rec3dD4:'distancias de 4 puestos del 3D',rec3dD3:'distancias de 3 puestos del 3D',rec3dModo:'opción de distancias del 3D',
   notas:'reglajes',notasCampo:'notas de campo',sites:'sitios',formato:'formato',estim:'telémetro'};
 function nombreParte(k){ var m=k.match(/^campo(\d)$/); if(m) return 'campo '+(Number(m[1])+1); return NOMBRES_PARTES[k]||k; }
 function cyrb53(str){
@@ -3072,6 +3083,7 @@ function aplicaCopia(c){
   D.mat=(d.mat&&d.mat.length)?d.mat:[];
   if(d.matCampo&&d.matCampo.length) D.matCampo=d.matCampo; else delete D.matCampo;
   if(d.matDeva&&d.matDeva.length) D.matDeva=d.matDeva; else delete D.matDeva;
+  if(d.matNombres) D.matNombres=d.matNombres; else delete D.matNombres;
   D.check=d.check||null; D.extras=d.extras||null; arrancaCheck();
   try{ reparaDatos(); }catch(e){}
   D.campos=(d.campos&&d.campos.length===4)?d.campos:D.campos;
@@ -5597,8 +5609,10 @@ function fichas(lista,titulo,ayuda,ph,sug){
 }
 /* ---- tres listas de material, iguales entre sí: Otero (la de siempre), Campo y Deva ---- */
 var MATS=[{id:'otero',n:'Material Otero',c:'Otero',k:'mat'},{id:'deva',n:'Material Deva',c:'Deva',k:'matDeva'}];
-function matSel(){ var v=''; try{ v=localStorage.getItem('arqueria:matsel')||''; }catch(e){} return (v==='deva')?v:'otero'; }
-function matInfo(id){ var i; for(i=0;i<MATS.length;i++) if(MATS[i].id===id) return MATS[i]; return MATS[0]; }
+function matNom(m){ var x=D.matNombres&&D.matNombres[m.id]; return (x&&String(x).trim())?String(x).trim():m.c; }
+function matSel(){ var v=''; try{ v=localStorage.getItem('arqueria:matsel')||''; }catch(e){} return (v==='deva'||v==='af')?v:'otero'; }
+function matInfo(id){ var i,m=MATS[0]; for(i=0;i<MATS.length;i++) if(MATS[i].id===id) m=MATS[i];
+  var c=matNom(m); return {id:m.id,k:m.k,c:c,n:'Material '+c}; }
 function plantillaMat(){   /* el listado de fábrica, sin ninguna marca */
   return LISTA.map(function(b){
     return {k:b.k,n:b.n,items:b.items.map(function(it,i){ return {id:b.k+i,t:it[0],d:it[1],ok:false}; })};
@@ -5618,7 +5632,8 @@ function matOrigen(sel){
 }
 function selectorMat(sel){
   return '<div class="seg segmat">'+MATS.map(function(m){
-    return '<button data-act="matlista" data-v="'+m.id+'" data-on="'+(m.id===sel?1:0)+'"><small>Material</small><b>'+m.c+'</b></button>'; }).join('')+'</div>';
+    return '<button data-act="matlista" data-v="'+m.id+'" data-on="'+(m.id===sel?1:0)+'"><small>Material</small><b>'+esc(matNom(m))+'</b></button>'; }).join('')
+    +'<button data-act="matlista" data-v="af" data-on="'+(sel==='af'?1:0)+'"><small>Fichas</small><b>Arcos y flechas</b></button></div>';
 }
 function clonarMat(sel){
   var ab=!!C.matClonar, otros=MATS.filter(function(m){ return m.id!==sel; }), orig=matOrigen(sel);
@@ -5639,7 +5654,9 @@ function cuentaBloque(b){
   return {tot:b.items.length,hechos:hechos};
 }
 function pantallaMateriales(){
-  var sel=matSel(), info=matInfo(sel), lista=matArr(sel,false);
+  var sel=matSel();
+  if(sel==='af') return selectorMat(sel)+fichasMat();
+  var info=matInfo(sel), lista=matArr(sel,false);
   var gTot=0,gHechos=0;
   lista.forEach(function(b){ var c=cuentaBloque(b); gTot+=c.tot; gHechos+=c.hechos; });
   var pc=gTot?Math.round(gHechos*100/gTot):0;
@@ -5648,7 +5665,9 @@ function pantallaMateriales(){
     +'<div class="barra"><i style="width:'+pc+'%"></i></div>'
     +'<p class="stat">Quedan <i>'+(gTot-gHechos)+'</i> cosas por conseguir. '
     +'Toca una línea para marcarla; usa <i>Editar</i> para cambiar el texto, borrar o añadir.</p></div>'
-    +clonarMat(sel);
+    +'<div class="card"><div class="chead"><h2>Nombre de esta lista</h2></div>'
+    +'<input class="cinp" maxlength="24" data-matnom="'+sel+'" value="'+esc(matNom(matInfo(sel)))+'">'
+    +'<p class="nota" style="margin:6px 0 0">Cámbialo si quieres: sale en el botón de arriba.</p></div>';
 
   lista.forEach(function(b,bi){
     var c=cuentaBloque(b), p2=c.tot?Math.round(c.hechos*100/c.tot):0;
@@ -5975,9 +5994,38 @@ function fichasTec(){
   return seg+(TF.sec==='form'?pantallaFormacion()
     :fichas('tecnicas','Mis apuntes','Tus apuntes: correcciones, sensaciones, entrenamientos.','Título',0));
 }
+var MF={pan:false,i:null};
 function fichasMat(){
-  return fichas('material','Fichas de material','Tu equipo: arco, flechas, cuerda, reglajes. Se guarda solo según escribes.','Arco, flechas, visor...',1)
-    +'<datalist id="sugmat">'+SUGMAT.map(function(x){ return '<option value="'+x+'">'; }).join('')+'</datalist>';
+  var arr=D.material||[];
+  var h='<div class="card"><div class="chead"><h2>Arcos y flechas</h2><span>'+arr.length+'</span></div>'
+    +'<p class="stat">Tu equipo: arco, flechas, cuerda, reglajes. Toca una ficha para abrirla.</p></div>';
+  arr.forEach(function(t,i){
+    var nf=(t.fotos||[]).length;
+    h+='<button class="mfbtn" data-act="mfabre" data-i="'+i+'"><span class="tt">'+(t.titulo?esc(t.titulo):'<i>Sin título</i>')+'</span>'
+      +(nf?'<small>'+nf+' foto'+(nf>1?'s':'')+'</small>':'')+'<span class="fl">›</span></button>';
+  });
+  return h+'<button class="act" data-act="nuevaficha" data-l="material">Añadir material</button>';
+}
+function pantallaFichaMat(){
+  var t=(D.material||[])[MF.i], h='<div class="wrap" data-t="material"><div class="top"><span class="name">🎒 '+esc((t&&t.titulo)||'Ficha de material')+'</span><span style="margin-left:auto"></span>'
+    +'<span class="topbtns"><button class="swmodo" data-act="mfvuelve">◀ Volver</button></span></div><div style="height:10px"></div>';
+  if(!t) return h+'<p class="empty">Esta ficha ya no existe.</p></div>';
+  var fotos=t.fotos||[], i=MF.i, mx=maxFotosFicha('material');
+  h+='<div class="card tec"><input placeholder="Arco, flechas, visor..." list="sugmat" maxlength="60" data-fichatit="'+i+'" data-l="material" value="'+esc(t.titulo)+'">'
+    +'<textarea class="selec" placeholder="Escribe aquí" data-fichatxt="'+i+'" data-l="material">'+esc(t.texto)+'</textarea>';
+  if(fotos.length){
+    h+='<div class="tecfotos">';
+    fotos.forEach(function(f,j){
+      h+='<div class="tf"><img src="data:image/jpeg;base64,'+f.data+'" alt="" data-act="verfichafoto" data-l="material" data-i="'+i+'" data-j="'+j+'">'
+        +'<button data-act="borfichafoto" data-l="material" data-i="'+i+'" data-j="'+j+'" aria-label="Quitar foto">✕</button></div>';
+    });
+    h+='</div>';
+  }
+  h+='<div class="tecbar"><button class="mini" data-act="copiarficha" data-l="material" data-i="'+i+'">Copiar</button>'
+    +(fotos.length<mx?'<button class="mini" data-act="fotoficha" data-l="material" data-i="'+i+'">Añadir foto ('+fotos.length+'/'+mx+')</button>':'')
+    +'<button class="mini" data-act="borficha" data-l="material" data-i="'+i+'">Borrar</button></div></div>'
+    +'<datalist id="sugmat">'+SUGMAT.map(function(x){ return '<option value="'+x+'">'; }).join('')+'</datalist></div>';
+  return h;
 }
 function pantallaTecnicas(){ return fichasTec()+'<div style="height:14px"></div>'+fichasMat(); }
 function renderCampo(){
@@ -6006,7 +6054,7 @@ function renderCampo(){
   else if(C.tab==='sitios'){ h+=pantallaSitios(); }
   else if(C.tab==='gimnasia'){ h+=pantallaGim(); }
   else if(C.tab==='tecnicas'){ h+=fichasTec(); }
-  else if(C.tab==='material'){ h+=pantallaMateriales()+'<div style="height:14px"></div>'+fichasMat(); }
+  else if(C.tab==='material'){ h+=pantallaMateriales(); }
   else if(C.tab==='pendientes'){ h+=pantallaPendientes(); }
   else if(C.tab==='progreso'){ h+=segPHC()+pantallaProgresoCampo(); }
   else if(C.tab==='histcampo'){ h+=segPHC()+pantallaHistorialCampo(); }
@@ -6073,7 +6121,7 @@ function subGrupo(id){
    :id==='objetivos'?['🎖️','Objetivos','por distancia y recorrido, trimestre y año','#6FC38C']
    :id==='prohisS'?['📈','Progreso e Historial Sala','cómo mejoras · '+D.sessions.length+(D.sessions.length===1?' tirada':' tiradas'),'#3D7CC9']
    :id==='prohisC'?['📈','Progreso e Historial Campo','cómo mejoras · '+D.recorridos.length+(D.recorridos.length===1?' recorrido':' recorridos'),'#3D7CC9']
-   :id==='material'?['🎒','Material','listas de Otero y Deva, fichas y fotos','#E8833A']
+   :id==='material'?['🎒','Material','listas, arcos y flechas, fotos','#2FB6A3']
    :id==='tecnicas'?['📝','Técnicas y Formación',fSub(),'#E8833A']
    :id==='prohis'?['📈','Progreso e Historial','cómo mejoras · sala y campo','#3D7CC9']
    :id==='compof'?['🏆','Competiciones oficiales',(D.compOf||[]).length?(D.compOf.length+(D.compOf.length===1?' registrada':' registradas')):'tus puestos en competiciones','#F2C11B']
@@ -6600,6 +6648,7 @@ function render(){
   if(CAM.on){ document.getElementById('app').innerHTML=pantallaCam(); camInit(); return; }
   if(PH.on){ document.getElementById('app').innerHTML=pantallaFoto(); phInit(); return; }
   if(OF.pan){ document.getElementById('app').innerHTML=pantallaOficiales(); ofInit(); return; }
+  if(MF.pan){ document.getElementById('app').innerHTML=pantallaFichaMat(); return; }
   if(ELEG){ document.getElementById('app').innerHTML=pantallaElige(); return; }
   if(CAL_PAN){ document.getElementById('app').innerHTML=pantallaCalendario(); return; }
   if(eligiendo || !D.modo){ document.getElementById('app').innerHTML=pantallaModo(); return; }
@@ -6846,7 +6895,7 @@ function render(){
 
   if(U.tab==='gimnasia'){ h+=pantallaGim(); }
   if(U.tab==='tecnicas'){ h+=fichasTec(); }
-  if(U.tab==='material'){ h+=pantallaMateriales()+'<div style="height:14px"></div>'+fichasMat(); }
+  if(U.tab==='material'){ h+=pantallaMateriales(); }
   if(U.tab==='pendientes'){ h+=pantallaPendientes(); }
   if(U.tab==='copia'){ h+=tarjetaCopia(); }
 
@@ -7583,7 +7632,10 @@ document.getElementById('app').addEventListener('click',function(ev){
   else if(a==='pendlimpia'){
     if(b.dataset.ok!=='1'){ b.dataset.ok='1'; b.textContent='¿Seguro?'; return; }
     D.pend[b.dataset.l]=D.pend[b.dataset.l].filter(function(x){ return !x.ok; }); save(); render(); }
-  else if(a==='nuevaficha'){ D[b.dataset.l].push({titulo:'',texto:'',fotos:[]}); if(b.dataset.l==='tecnicas') TF.ab=D.tecnicas.length-1; save(); render(); }
+  else if(a==='nuevaficha'){ D[b.dataset.l].push({titulo:'',texto:'',fotos:[]}); if(b.dataset.l==='tecnicas') TF.ab=D.tecnicas.length-1;
+    if(b.dataset.l==='material'){ MF.pan=true; MF.i=D.material.length-1; } save(); render(); if(MF.pan) window.scrollTo(0,0); }
+  else if(a==='mfabre'){ MF.pan=true; MF.i=Number(b.dataset.i); render(); window.scrollTo(0,0); }
+  else if(a==='mfvuelve'){ MF.pan=false; render(); window.scrollTo(0,0); }
   else if(a==='fichatog'){ var fi0=Number(b.dataset.i); TF.ab=(TF.ab===fi0)?null:fi0; render(); }
   else if(a==='copiarficha'){ var tf=D[b.dataset.l][Number(b.dataset.i)];
     copiar((tf.titulo?tf.titulo+'\n\n':'')+tf.texto,b.dataset.l==='material'?'Material':'Técnica'); }
@@ -7597,7 +7649,7 @@ document.getElementById('app').addEventListener('click',function(ev){
       abreGaleria(conF,conF.indexOf(foF),(th.titulo||'Foto')+(b.dataset.l==='material'?' · material':' · técnica'),th.titulo||'foto'); } }
   else if(a==='borficha'){
     if(b.dataset.ok!=='1'){ b.dataset.ok='1'; b.textContent='¿Seguro?'; return; }
-    D[b.dataset.l].splice(Number(b.dataset.i),1); if(b.dataset.l==='tecnicas') TF.ab=null; save(); render();
+    D[b.dataset.l].splice(Number(b.dataset.i),1); if(b.dataset.l==='tecnicas') TF.ab=null; if(b.dataset.l==='material') MF.pan=false; save(); render();
   }
   else if(a==='instalar' && deferredPrompt){ deferredPrompt.prompt(); deferredPrompt=null; }
 });
@@ -7670,6 +7722,8 @@ document.getElementById('app').addEventListener('input',function(ev){
   else if(t.dataset.distpu!=null){
     ponDist(Number(t.dataset.campo3),Number(t.dataset.distpu),t.dataset.color,t.value); save(); }
   else if(t.hasAttribute&&t.hasAttribute('data-estpu')){ C.estPu=t.value; }
+  else if(t.dataset.matnom!=null){ if(!D.matNombres) D.matNombres={}; D.matNombres[t.dataset.matnom]=t.value; save();
+    var sbm=document.querySelector('.segmat [data-v="'+t.dataset.matnom+'"] b'); if(sbm) sbm.textContent=String(t.value).trim()||matInfo(t.dataset.matnom).c; }
   else if(t.hasAttribute&&t.hasAttribute('data-liganom')){ var Ln=ligaActual(); if(Ln){ Ln.nombre=t.value; save(); } }
   else if(t.dataset.cla!=null){ var Lcl=ligaActual(), rcl=Lcl&&Lcl.clasif&&Lcl.clasif[Number(t.dataset.ci)]; if(rcl){ rcl[t.dataset.cla]=t.value; save(); } }
   else if(t.dataset.jor!=null){ var Lx=ligaActual();
