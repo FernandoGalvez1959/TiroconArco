@@ -1474,7 +1474,7 @@ var STORE='arqueria:datos:v1';
 var WV=/;\s*wv\)/.test(navigator.userAgent||'');
 
 /* ---- ¿conserva este móvil lo que la app guarda? ---- */
-var APP_VER=144;   /* debe coincidir con el número de arquero-vNN en sw.js */
+var APP_VER=145;   /* debe coincidir con el número de arquero-vNN en sw.js */
 var ALM={ok:true,causa:'',persist:null,primera:0,aperturas:0,previa:0};
 var LIMITE_ALM=5242880;   /* caracteres que admite el navegador por página, más o menos */
 function pruebaAlmacen(){
@@ -2582,7 +2582,8 @@ function dibClave(nombre){
 function anDe(t,p){ if(t==='animal3'){ var r=r3Actual(); return r?an3(r,Number(p),true):null; } var rr=recActual(); return rr?animal(rr,p):null; }
 function dibPicture(an,t,p){
   var at=' data-act="dibabrir" data-t="'+t+'" data-p="'+p+'"';
-  if(an.dib&&DIB[an.dib]) return '<div class="dib"'+at+' title="Cambiar dibujo">'+dibSvg(an.dib)+'</div>';
+  var kd=(an.dib&&DIB[an.dib])?an.dib:(an.foto?null:dibClave(an.nombre));
+  if(kd) return '<div class="dib"'+at+' title="Cambiar dibujo">'+dibSvg(kd)+'</div>';
   if(an.foto) return '<img src="data:image/jpeg;base64,'+an.foto.data+'" alt="Foto del puesto"'+at+'>';
   return '<div class="ph"'+at+'>Dibujo</div>';
 }
