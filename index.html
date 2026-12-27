@@ -1474,7 +1474,7 @@ var STORE='arqueria:datos:v1';
 var WV=/;\s*wv\)/.test(navigator.userAgent||'');
 
 /* ---- ¿conserva este móvil lo que la app guarda? ---- */
-var APP_VER=148;   /* debe coincidir con el número de arquero-vNN en sw.js */
+var APP_VER=149;   /* debe coincidir con el número de arquero-vNN en sw.js */
 var ALM={ok:true,causa:'',persist:null,primera:0,aperturas:0,previa:0};
 var LIMITE_ALM=5242880;   /* caracteres que admite el navegador por página, más o menos */
 function pruebaAlmacen(){
@@ -3001,6 +3001,10 @@ function tiempoAgotado(){
   else toast('Tiempo.');
 }
 
+function plegarCard(id,html){
+  var m=/^<div class="card"><div class="chead"><h2>([\s\S]*?)<\/h2><span[^>]*>([\s\S]*?)<\/span><\/div>([\s\S]*)<\/div>$/.exec(html);
+  return m?acCampo(id+R3K,m[1],m[2],m[3]):html;
+}
 function acCampo(id,titulo,det,inner){
   var ab=!!(C.ac&&C.ac[id]);
   return '<div class="card"><div class="chead acab" data-act="campoac" data-v="'+id+'"><h2>'+titulo+'</h2>'
@@ -5387,7 +5391,8 @@ function pantallaPuesto(r){
   } else {
     var bloqP=!gimOkPat(r.patrulla);
     if(bloqP) h+='<p class="gimaviso">✗ Completa la gimnasia para poder anotar</p>';
-    h+='<div class="pad3" data-bloq="'+(bloqP?1:0)+'">';
+    h+=vozFila(true)+'<div class="tecbar" style="margin:10px 0 0"><button class="act act2" data-act="camabre" style="flex:1;margin:0">🔍 Cámara con zoom</button></div>';
+    h+='<div class="pad3" data-bloq="'+(bloqP?1:0)+'" style="margin-top:10px">';
     KEYS3D.forEach(function(v){ h+='<button data-act="tiro3" data-v="'+v+'"'+(bloqP?' disabled':'')+' style="'+sty(color3(v))+'">'+v+'</button>'; });
     h+='</div><button class="ghost" data-act="borra3" style="width:100%">Borrar esta flecha</button>';
   }
@@ -6581,9 +6586,9 @@ function r3Distancias(){
 }
 function pantallaRec3d(){
   var r=r3Actual(), h='';
-  if(r){ h+=r3Puesto(r)+r3Resumen(r); }
+  if(r){ h+=r3Puesto(r)+plegarCard('r3res',r3Resumen(r)); }
   if(!r||r.cerrado) h+=r3Nuevo();
-  h+=r3Historial()+((!r||r.cerrado)?'':r3Distancias());
+  h+=plegarCard('r3his',r3Historial())+((!r||r.cerrado)?'':plegarCard('r3dis',r3Distancias()));
   return h;
 }
 
@@ -6648,7 +6653,7 @@ function pantallaSitios(){
 }
 
 function render(){
-  if(VOZ.activa&&!(D.modo!=='campo'&&(U.tab==='tirada'||U.tab==='rec3d'||U.tab==='rec2d'))) vozStop();
+  if(VOZ.activa&&!((D.modo!=='campo'&&(U.tab==='tirada'||U.tab==='rec3d'||U.tab==='rec2d'))||(D.modo==='campo'&&C.tab==='puesto'))) vozStop();
   if(['inicio','tirada','rec3d','rec2d','clasif','progreso','historial','ligas','arqueros','objetivos','sitios','gimnasia','tecnicas','material','pendientes','copia'].indexOf(U.tab)<0) U.tab='inicio';
   if(U.tab==='rec2d') R3K='2'; else if(U.tab==='rec3d') R3K='3'; else if(U.tab==='progreso') R3K=(U.pVista==='2d')?'2':'3';
   SES.pon('utab',U.tab); SES.pon('ctab',C.tab);
@@ -6960,6 +6965,7 @@ function vozInterpreta(texto,es3){
   return acc;
 }
 function vozAplica(texto){
+  if(D.modo==='campo'){ if(C.tab==='puesto') campoVozAplica(texto); return; }
   if(D.modo!=='campo'&&(U.tab==='rec3d'||U.tab==='rec2d')){ r3VozAplica(texto); return; }
   if(!(D.modo!=='campo'&&U.tab==='tirada')) return;
   var acc=vozInterpreta(texto), hechos=[], malos=[];
@@ -6974,6 +6980,29 @@ function vozAplica(texto){
   VOZ.oido='«'+String(texto).trim()+'»'+(hechos.length?' → '+hechos.join(' · '):'');
   VOZ.aviso=malos.length?'No vale en esta diana: '+malos.join(', ')+'.':(hechos.indexOf('¡completa!')>=0?'Tirada completa: guárdala.':'');
   render();
+}
+function campoVozAplica(texto){
+  var r=recActual(), dicho='«'+String(texto).trim()+'»';
+  if(!r||r.cerrado){ VOZ.oido=dicho; VOZ.aviso='Abre un recorrido para anotar.'; render(); return; }
+  var acc=vozInterpreta(texto,true), hechos=[], malos=[], llena=false;
+  if(!acc.length){ VOZ.oido=dicho; VOZ.aviso='No he entendido ninguna flecha.'; render(); return; }
+  if(!gimOkPat(r.patrulla)){ toast('Completa la gimnasia antes de anotar'); return; }
+  var pu=secuencia(r)[C.idx], np=r.patrulla.length;
+  function lleno(){ return r.patrulla.every(function(a){ var t=tiros(r,a.id,pu); return t[0]!=null&&t[1]!=null; }); }
+  acc.forEach(function(x){
+    if(x.t==='u'){
+      var ar=r.patrulla[C.sel.a], tt=tiros(r,ar.id,pu);
+      if(tt[C.sel.f]==null){ if(C.sel.f>0) C.sel={a:C.sel.a,f:0}; else if(C.sel.a>0){ C.sel={a:C.sel.a-1,f:1}; } }
+      tiros(r,r.patrulla[C.sel.a].id,pu)[C.sel.f]=null; hechos.push('borrar'); return; }
+    if(x.t==='x'){ malos.push(x.p); return; }
+    if(lleno()){ llena=true; return; }
+    tiros(r,r.patrulla[C.sel.a].id,pu)[C.sel.f]=x.v; hechos.push(x.v);
+    if(C.sel.f===0) C.sel={a:C.sel.a,f:1};
+    else if(C.sel.a<np-1) C.sel={a:C.sel.a+1,f:0};
+  });
+  VOZ.oido=dicho+(hechos.length?' → '+hechos.join(' · '):'');
+  VOZ.aviso=malos.length?'No vale en el 3D: '+malos.join(', ')+'. Di once, diez, ocho, cinco o fallo.':(llena?'Puesto completo: pasa al siguiente.':'');
+  save(); render();
 }
 function vozStop(){
   VOZ.activa=false; clearTimeout(VOZ.tm);
