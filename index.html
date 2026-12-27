@@ -1474,7 +1474,7 @@ var STORE='arqueria:datos:v1';
 var WV=/;\s*wv\)/.test(navigator.userAgent||'');
 
 /* ---- ¿conserva este móvil lo que la app guarda? ---- */
-var APP_VER=147;   /* debe coincidir con el número de arquero-vNN en sw.js */
+var APP_VER=148;   /* debe coincidir con el número de arquero-vNN en sw.js */
 var ALM={ok:true,causa:'',persist:null,primera:0,aperturas:0,previa:0};
 var LIMITE_ALM=5242880;   /* caracteres que admite el navegador por página, más o menos */
 function pruebaAlmacen(){
@@ -3001,11 +3001,17 @@ function tiempoAgotado(){
   else toast('Tiempo.');
 }
 
-function tarjetaCrono(){
+function acCampo(id,titulo,det,inner){
+  var ab=!!(C.ac&&C.ac[id]);
+  return '<div class="card"><div class="chead acab" data-act="campoac" data-v="'+id+'"><h2>'+titulo+'</h2>'
+    +'<span>'+det+' '+(ab?'▾':'▸')+'</span></div>'+(ab?inner:'')+'</div>';
+}
+function tarjetaCrono(plega){
   ajustaCrono();
   var nf=flechasEnJuego();
-  var h='<div class="card"><div class="chead"><h2>Cronómetro</h2>'
-    +'<span>'+nf+' flecha'+(nf>1?'s':'')+' × 30 s</span></div>'
+  var det=nf+' flecha'+(nf>1?'s':'')+' × 30 s';
+  var h=(plega?'':'<div class="card"><div class="chead"><h2>Cronómetro</h2>'
+    +'<span>'+det+'</span></div>')
     +'<div class="cronorow"><span id="crono" class="cronon">'+mmss(TM.left)+'</span>'
     +'<div class="cronobt">'
     +'<button class="act" id="cronobtn" data-act="crono" style="margin-top:0">'
@@ -3017,8 +3023,8 @@ function tarjetaCrono(){
     +'<button class="mini" data-act="cronoreset">Poner a cero</button>'
     +'<button class="mini" data-act="cronoauto">Volver a '+mmss(TM.base)+'</button></div>'
     +'<p class="stat" style="margin-top:9px">Un pitido al empezar, dos al quedar '+TM.aviso
-    +' segundos y tres al acabar.</p></div>';
-  return h;
+    +' segundos y tres al acabar.</p>'+(plega?'':'</div>');
+  return plega?acCampo('crono','Cronómetro',det,h):h;
 }
 
 /* ---- copia de seguridad ---- */
@@ -5344,7 +5350,7 @@ function pantallaPuesto(r){
   var hPat=chipsPat(r);
   var clave=r.id+'|'+pu, oculta=D.ocultarDist && dd!=null && !(C.revelado||{})[clave];
   var tituloDist = dd==null ? '' : (oculta ? ' · ¿? m' : ' · '+mDist(dd));
-  var h=hPat+'<div class="card"><div class="chead"><h2>Puesto '+pu+tituloDist+'</h2>'
+  var h=(cerrado?'':gimBotonPat(r.patrulla))+hPat+'<div class="card"><div class="chead"><h2>Puesto '+pu+tituloDist+'</h2>'
     +'<span><span class="bolita" style="background:'+estaca(r.estacas).color+'"></span>'
     +(C.idx+1)+' de '+r.puestos+' · '+esc(D.campos[r.campo].nombre)
     +(cerrado?' · cerrado':'')+'</span></div>'
@@ -5365,7 +5371,6 @@ function pantallaPuesto(r){
       +'data-color="'+r.estacas+'" placeholder="—" value="'+(dd==null?'':dd)+'"><span class="distlab">m</span></div>';
   }
 
-  if(!cerrado) h+=gimBotonPat(r.patrulla);
   r.patrulla.forEach(function(a,ai){
     var t=tiros(r,a.id,pu), suma=pts3(t[0])+pts3(t[1]);
     h+='<div class="tiro"><div class="qn">'+esc(a.nombre)+'<small>'+esc(a.arco)+objCMini(r,a)+'</small></div><div class="fl">';
@@ -5391,30 +5396,28 @@ function pantallaPuesto(r){
     +'<button data-act="puestosig"'+(C.idx>=r.puestos-1?' disabled':'')+'>Siguiente ▶</button></div>';
   h+='</div>';
 
-  h+='<div class="card"><div class="chead"><h2>Resumen de la patrulla'+(r.grupo?' '+(r.pat||1):'')+'</h2>'
-    +'<span>'+puestosHechos(r)+' de '+r.puestos+' puestos</span></div>';
+  var hR='';
   clasifRec(r).forEach(function(a,i){
-    h+='<div class="rec"><div class="pos" data-p="'+(i+1)+'">'+(i+1)+'</div>'
+    hR+='<div class="rec"><div class="pos" data-p="'+(i+1)+'">'+(i+1)+'</div>'
       +'<div class="lbl" data-act="detalle" data-id="'+a.id+'">'+esc(a.nombre)
       +'<small>'+esc(a.arco)+' · toca para ver puesto a puesto</small></div>'
       +'<div class="v"><b>'+totalArq(r,a.id)+'</b><small>'+cuenta(r,a.id,'11')+' onces</small></div></div>';
-    h+=objCLinea(r,a)+objPPLinea(r,a);
-    if(C.abierto===a.id) h+=detallePorPuesto(r,a);
+    hR+=objCLinea(r,a)+objPPLinea(r,a);
+    if(C.abierto===a.id) hR+=detallePorPuesto(r,a);
   });
-  h+='</div>';
-  if(!cerrado) h+=tarjetaCrono();
+  h+=acCampo('resumen','Resumen de la patrulla'+(r.grupo?' '+(r.pat||1):''),puestosHechos(r)+' de '+r.puestos+' puestos',hR);
+  if(!cerrado) h+=tarjetaCrono(true);
 
   h+='<button class="act act2" data-act="irmapa" style="margin:-2px 0 12px">'
     +(punto(r.campo,pu)?'Cómo llegar al puesto '+pu+' en el mapa':'Guardar la posición del puesto '+pu)+'</button>';
 
-  h+='<div class="card"><div class="chead"><h2>Observaciones</h2>'
-    +'<span>de este recorrido</span></div>'
-    +'<textarea class="obs selec" placeholder="Tiempo, luz, incidencias del recorrido..." '
+  h+=acCampo('obs','Observaciones','de este recorrido',
+    '<textarea class="obs selec" placeholder="Tiempo, luz, incidencias del recorrido..." '
     +'data-obsrec>'+esc(r.obs||'')+'</textarea>'
     +'<div class="chead" style="margin:14px 0 8px"><h2>Notas de '+esc(D.campos[r.campo].nombre)+'</h2>'
     +'<span>fijo para este campo</span></div>'
     +'<textarea class="obs selec" placeholder="Accesos, estacas difíciles, distancias que engañan..." '
-    +'data-notacampo="'+r.campo+'">'+esc((D.notasCampo||{})[r.campo]||'')+'</textarea></div>';
+    +'data-notacampo="'+r.campo+'">'+esc((D.notasCampo||{})[r.campo]||'')+'</textarea>');
 
   return h;
 }
@@ -7639,6 +7642,7 @@ document.getElementById('app').addEventListener('click',function(ev){
     D.pend[b.dataset.l]=D.pend[b.dataset.l].filter(function(x){ return !x.ok; }); save(); render(); }
   else if(a==='nuevaficha'){ D[b.dataset.l].push({titulo:'',texto:'',fotos:[]}); if(b.dataset.l==='tecnicas') TF.ab=D.tecnicas.length-1;
     if(b.dataset.l==='material'){ MF.pan=true; MF.i=D.material.length-1; } save(); render(); if(MF.pan) window.scrollTo(0,0); }
+  else if(a==='campoac'){ if(!C.ac) C.ac={}; C.ac[v]=!C.ac[v]; render(); }
   else if(a==='mfabre'){ MF.pan=true; MF.i=Number(b.dataset.i); render(); window.scrollTo(0,0); }
   else if(a==='mfvuelve'){ MF.pan=false; render(); window.scrollTo(0,0); }
   else if(a==='fichatog'){ var fi0=Number(b.dataset.i); TF.ab=(TF.ab===fi0)?null:fi0; render(); }
